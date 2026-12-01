@@ -37,6 +37,7 @@ export const ETAPES: Etape[] = [
   { id: "temps", type: "question", phase: 1 },
   { id: "prenom", type: "prenom", phase: 1 },
   { id: "objectif", type: "question", phase: 1 },
+  { id: "revenu", type: "question", phase: 1 },
   { id: "pourquoi", type: "question", phase: 1 },
   { id: "blocages", type: "question", phase: 1 },
   // Seulement s'il a répondu « Pas encore d'idée » : on l'aide à choisir son univers

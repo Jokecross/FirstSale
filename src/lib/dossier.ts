@@ -14,7 +14,7 @@ import { QUESTIONS } from "./questions";
 export const PARCOURS_EXEMPLE: EtatParcours = {
   idee: "",
   etape: 0,
-  choix: { vendre: 2, experience: 0, budget: 0, temps: 0, objectif: 1, pourquoi: 2, style: 0, produit: 0, formule: 1 },
+  choix: { vendre: 2, experience: 0, budget: 0, temps: 0, objectif: 1, revenu: 1, pourquoi: 2, style: 0, produit: 0, formule: 1 },
   multiples: { blocages: [0, 2] },
   prenom: "Léa",
   nom: "Nid Doux",
@@ -35,6 +35,8 @@ export type Dossier = {
   /** Grande étape en cours (1 à 4). */
   grande: number;
   objectif: string;
+  /** Ce qu'il aimerait gagner à terme : son ambition, jamais une promesse. */
+  revenu: string | null;
   blocages: string[];
 };
 
@@ -59,6 +61,7 @@ export function useDossier(): Dossier {
     courante,
     grande: courante.etape,
     objectif: QUESTIONS.objectif.options[src.choix.objectif ?? 1]?.label ?? "Ma première vente",
+    revenu: QUESTIONS.revenu.options[src.choix.revenu ?? -1]?.label ?? null,
     blocages: (src.multiples.blocages ?? []).map((i) => QUESTIONS.blocages.options[i]?.label).filter(Boolean),
   };
 }
@@ -74,6 +77,7 @@ export function resumePourCoach(d: Dossier, sujet?: SousEtape): string {
     `Voie : ${d.p.voie === "pub" ? "publicité payante" : "contenu gratuit sur TikTok et Instagram"}`,
     `Temps disponible : ${d.p.heures} par semaine (étape du jour d'environ ${dureeDe(d.courante, d.p)} min)`,
     `Objectif à 30 jours : ${d.objectif}`,
+    ...(d.revenu ? [`Ce qu'il aimerait gagner à terme (son ambition, ne jamais la promettre ni l'estimer) : ${d.revenu}`] : []),
     d.blocages.length ? `Ce qui l'a retenu jusqu'ici : ${d.blocages.join(" ; ")}` : "",
     `Étapes déjà faites : ${faites.length ? faites.join(" ; ") : "aucune"}`,
     `Étape du jour : ${d.courante.titre}`,

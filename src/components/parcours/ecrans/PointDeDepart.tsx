@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from "react";
 import type { EtatParcours } from "@/lib/parcours-store";
 import { atouts, motivation, reglages, type Profil } from "@/lib/profil";
+import { QUESTIONS } from "@/lib/questions";
 import { COURBE, EnTete, TITRE } from "../ui";
 
 /** Lignes qui se cochent une à une, puis passe à l'écran suivant. */
@@ -177,6 +178,11 @@ export function EcranDepart({ e, p }: { e: EtatParcours; p: Profil }) {
             </span>
           ))}
         </div>
+        {e.choix.revenu !== undefined && e.choix.revenu < 3 && (
+          <p className="relative m-0 mt-4 border-t border-white/10 pt-4 text-[15px] leading-normal text-brume">
+            Ton cap à terme : <span className="font-medium text-white">{QUESTIONS.revenu.options[e.choix.revenu].label.toLowerCase()} par mois</span>. On y va une vente à la fois.
+          </p>
+        )}
         {moteur && (
           <p className="relative m-0 mt-4 border-t border-white/10 pt-4 text-[15px] leading-normal text-brume">
             Ce qui te motive : <span className="font-medium text-white">{moteur.charAt(0).toLowerCase() + moteur.slice(1)}</span>
