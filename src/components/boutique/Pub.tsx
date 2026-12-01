@@ -110,7 +110,7 @@ function Story({ p }: { p: Profil }) {
       <p className="absolute inset-x-3.5 top-[max(64px,20%)] m-0 text-[clamp(16px,4.4vw,22px)] leading-[1.15] font-extrabold text-balance text-white [text-shadow:0_2px_12px_rgba(0,0,0,.45)]">
         {t.titre}
       </p>
-      <span className="absolute inset-x-3 bottom-3 flex min-h-10 items-center justify-center rounded-full bg-white text-[14px] font-bold text-[#111]">{t.bouton}</span>
+      <span className="absolute inset-x-3 bottom-3 flex min-h-10 items-center justify-center rounded-full bg-white px-3 py-1.5 text-center text-[13px] leading-tight font-bold text-balance text-[#111]">{t.bouton}</span>
     </div>
   );
 }

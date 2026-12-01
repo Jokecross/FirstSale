@@ -28,7 +28,7 @@ Réponds UNIQUEMENT avec un objet JSON valide, indenté avec 2 espaces, sans auc
 - "benefices" : 3 points forts du produit, 30 caractères maximum chacun.
 - "faq" : 2 questions de clients sur le produit lui-même (utilisation, entretien, usage), chacune {"q": "...", "r": "..."}, réponse de 160 caractères maximum.
 - "aPropos" : 2 phrases sur la boutique et ce qu'elle propose, 200 caractères maximum.
-- "pub" : sa première publicité Instagram et TikTok pour ce produit : {"titre": accroche posée sur la photo, 38 caractères maximum, "texte": texte de l'annonce, 2 phrases, 150 caractères maximum, "bouton": 2 à 3 mots (ex. « Je le veux »)}.
+- "pub" : sa première publicité Instagram et TikTok pour ce produit : {"titre": accroche posée sur la photo, 38 caractères maximum, "texte": texte de l'annonce, 2 phrases, 150 caractères maximum, "bouton": 2 à 3 mots courts, 18 caractères maximum (ex. « Je le veux »)}.
 - "video" : sa première vidéo TikTok, filmée au téléphone, sans montrer de visage si besoin : {"accroche": la phrase dite ou écrite à l'écran dans les 2 premières secondes, 70 caractères maximum, "plans": 3 plans à filmer, dans l'ordre, 90 caractères maximum chacun}.
 
 Règles :
