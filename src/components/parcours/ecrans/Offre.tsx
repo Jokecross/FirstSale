@@ -144,7 +144,7 @@ export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
   const faq = [
     {
       q: "Pourquoi pas juste ChatGPT ou YouTube ?",
-      r: "Ils donnent des idées et des conseils, puis te laissent seul. FirstSale met ta boutique en ligne et te dit quoi faire chaque jour, jusqu’à ta première vente.",
+      r: "Ils donnent des idées et des conseils, puis te laissent seul. FirstShop met ta boutique en ligne et te dit quoi faire chaque jour, jusqu’à ta première vente.",
     },
     {
       q: "Je peux arrêter quand je veux ?",

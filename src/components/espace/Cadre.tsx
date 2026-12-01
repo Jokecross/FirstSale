@@ -52,7 +52,7 @@ export function Cadre({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh">
       {/* Ordinateur : barre latérale */}
       <aside className="sticky top-0 hidden h-dvh w-[260px] flex-none flex-col gap-8 border-r border-white/[.08] bg-[rgba(10,11,18,.6)] px-4 py-6 backdrop-blur-xl lg:flex">
-        <Link href="/" aria-label="FirstSale, accueil" className="flex min-h-11 items-center px-2 no-underline">
+        <Link href="/" aria-label="FirstShop, accueil" className="flex min-h-11 items-center px-2 no-underline">
           <Logo />
         </Link>
         <nav aria-label="Espace" className="flex flex-col gap-1">
@@ -94,7 +94,7 @@ export function Cadre({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Téléphone : barre du haut */}
         <header className="flex items-center justify-between px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2 lg:hidden">
-          <Link href="/" aria-label="FirstSale, accueil" className="flex min-h-11 items-center no-underline">
+          <Link href="/" aria-label="FirstShop, accueil" className="flex min-h-11 items-center no-underline">
             <Logo />
           </Link>
           {monte && (

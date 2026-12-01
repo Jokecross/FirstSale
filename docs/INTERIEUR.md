@@ -69,7 +69,7 @@ La première vente peut prendre des jours. Entre-temps, l'application marque cha
 ## 3. Mes ventes
 
 - Ses vraies commandes, et trois chiffres simples : visites, paniers, ventes.
-- **Le moment de la première vente** : l'animation marquante prévue par la charte, une seule fois, et une image prête à partager. Les premières ventes montrées par les utilisateurs sont le meilleur contenu gratuit pour FirstSale.
+- **Le moment de la première vente** : l'animation marquante prévue par la charte, une seule fois, et une image prête à partager. Les premières ventes montrées par les utilisateurs sont le meilleur contenu gratuit pour FirstShop.
 - **La suite** : un objectif suivant, 10 ventes puis 100, avec de nouvelles étapes du jour (deuxième produit, relance des paniers abandonnés, avis clients). C'est ici qu'on propose une formule supérieure.
 - Uniquement de vraies données, jamais d'estimation.
 
@@ -88,7 +88,7 @@ La première vente peut prendre des jours. Entre-temps, l'application marque cha
 
 ## Ce qui dépend de la grande décision
 
-« Ma boutique » et « Mes ventes » dépendent du choix **Shopify ou boutique hébergée par FirstSale** : il décide d'où viennent les commandes, les modifications et les produits. « Aujourd'hui » et le coach peuvent se construire dès maintenant.
+« Ma boutique » et « Mes ventes » dépendent du choix **Shopify ou boutique hébergée par FirstShop** : il décide d'où viennent les commandes, les modifications et les produits. « Aujourd'hui » et le coach peuvent se construire dès maintenant.
 
 ## Ordre de construction
 

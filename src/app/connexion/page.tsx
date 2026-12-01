@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Connexion } from "@/components/connexion/Connexion";
 
 export const metadata: Metadata = {
-  title: "Connexion — FirstSale",
+  title: "Connexion — FirstShop",
 };
 
 export default function Page() {

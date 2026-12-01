@@ -474,7 +474,7 @@ function Publier({
                           d: "On te guide écran par écran, 5 minutes.",
                         },
                         {
-                          t: "Installe l’application FirstSale",
+                          t: "Installe l’application FirstShop",
                           d: "Un clic : elle relie ton compte à ta boutique.",
                         },
                         {

@@ -18,7 +18,7 @@ Le signe est un **F massif aux barres coupées en biais**, comme lancé vers l'a
 | `favicon.svg` | Onglet du navigateur |
 | `Logo.tsx` | Composant : signe seul (`LogoMark`) ou signe + nom (`Logo`) |
 
-Dans la barre du haut : le signe noir dans un carré blanc de 30 px (coins arrondis à 9 px), suivi de « FirstSale » en Plus Jakarta Sans gras, 22 px.
+Dans la barre du haut : le signe noir dans un carré blanc de 30 px (coins arrondis à 9 px), suivi de « FirstShop » en Plus Jakarta Sans gras, 22 px.
 
 Règles : ne pas déformer le signe, ne pas le recolorer en dégradé, garder autour de lui une marge égale à la moitié de sa largeur.
 
@@ -50,7 +50,7 @@ Le **dégradé chaud** (crème, orange, rose, de gauche à droite) sert à trois
 | Bouton | Plus Jakarta Sans | 600 | 17 px |
 | Petit texte | Plus Jakarta Sans | 500 | 14 px minimum |
 
-Exception (30/11/2026) : les **aperçus de la boutique de l'utilisateur** (`src/components/boutique/ApercuBoutique.tsx`) ne sont pas l'interface FirstSale. Le style « Haut de gamme » y utilise une police à empattements du système (`ui-serif`, New York sur iPhone, Georgia ailleurs), sans fichier à charger. Leurs textes, réduits dans les cadres de téléphone, ne suivent pas la règle des 14 px.
+Exception (30/11/2026) : les **aperçus de la boutique de l'utilisateur** (`src/components/boutique/ApercuBoutique.tsx`) ne sont pas l'interface FirstShop. Le style « Haut de gamme » y utilise une police à empattements du système (`ui-serif`, New York sur iPhone, Georgia ailleurs), sans fichier à charger. Leurs textes, réduits dans les cadres de téléphone, ne suivent pas la règle des 14 px.
 
 ## Le fond
 

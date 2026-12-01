@@ -49,7 +49,7 @@ export function Connexion() {
     <div className="flex min-h-dvh flex-col">
       {/* Barre du haut */}
       <header className="flex items-center justify-between gap-3 px-4 pt-[max(14px,env(safe-area-inset-top))] sm:px-8 sm:pt-6">
-        <Link href="/" aria-label="FirstSale, accueil" className="flex min-h-11 items-center no-underline">
+        <Link href="/" aria-label="FirstShop, accueil" className="flex min-h-11 items-center no-underline">
           <Logo />
         </Link>
         <Link

@@ -91,7 +91,7 @@ export function programme(p: Profil): SousEtape[] {
       titre: "Ouvrir ta boutique sur Shopify",
       pourquoi: "Ta boutique est prête : sur Shopify, tes clients peuvent payer et être livrés. Les 24 h de la garantie partent de la connexion.",
       minutes: 15,
-      checklist: ["Créer ton compte Shopify", "Installer l’application FirstSale", "Vérifier ta boutique envoyée", "Choisir ta formule Shopify pour l’ouvrir au public"],
+      checklist: ["Créer ton compte Shopify", "Installer l’application FirstShop", "Vérifier ta boutique envoyée", "Choisir ta formule Shopify pour l’ouvrir au public"],
       validation: "verifiee",
     },
     {

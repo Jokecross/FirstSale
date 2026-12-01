@@ -8,7 +8,7 @@ Relevé du 29 novembre 2026. Les trois sont très présents sur les réseaux soc
 | **FirstMRR** (firstmrr.app) | Un coach IA, « Leo » : une idée, un site, où trouver ses clients, une feuille de route | L'intérieur du produit n'a pas été vu : on ne sait pas ce qui est réellement livré |
 | **Slayte** (slayte.io) | Vendre des sites web à des commerces locaux : repère ceux qui n'en ont pas, génère le site, fournit scripts et emails | Limité au métier de vendeur de sites |
 
-Aucun des trois ne vise l'e-commerce. C'est la place de FirstSale.
+Aucun des trois ne vise l'e-commerce. C'est la place de FirstShop.
 
 ## Le parcours de vente de FirstMRR
 
@@ -42,7 +42,7 @@ Prix relevés : 17,99 € le mois, 29,99 € les trois mois (« le plus choisi �
 
 ## Ce qu'on fait mieux
 
-- Le design : TrendSaaS et FirstMRR se ressemblent (fond noir, téléphone, notifications de paiement). Slayte est le seul à avoir une identité. FirstSale doit être nettement plus soigné que les trois.
+- Le design : TrendSaaS et FirstMRR se ressemblent (fond noir, téléphone, notifications de paiement). Slayte est le seul à avoir une identité. FirstShop doit être nettement plus soigné que les trois.
 - La livraison : une boutique réellement en ligne le jour même, et un accompagnement jusqu'à la première vente.
 
 ## Générateurs de boutiques (marché anglophone)

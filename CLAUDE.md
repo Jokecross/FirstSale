@@ -1,4 +1,4 @@
-# FirstSale
+# FirstShop
 
 SaaS grand public, marché français d'abord. Promesse : **« Crée ta première boutique. Obtiens tes premières ventes. »**
 

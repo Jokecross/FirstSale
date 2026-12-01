@@ -34,7 +34,7 @@ export type Style = {
   trait: string;
   majuscules: boolean;
   rayon: string; // en em
-  /** Police des titres de la boutique (c'est la boutique de l'utilisateur, pas l'interface FirstSale). */
+  /** Police des titres de la boutique (c'est la boutique de l'utilisateur, pas l'interface FirstShop). */
   police: string;
   /** Graisse des titres. */
   poids: number;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Cadre } from "@/components/espace/Cadre";
 
 export const metadata: Metadata = {
-  title: "Ton espace — FirstSale",
+  title: "Ton espace — FirstShop",
   robots: { index: false, follow: false },
 };
 

@@ -2,13 +2,13 @@
 
 ## En une phrase
 
-FirstSale aide un débutant à ouvrir sa première boutique en ligne et à obtenir sa première vente, en le guidant une étape à la fois.
+FirstShop aide un débutant à ouvrir sa première boutique en ligne et à obtenir sa première vente, en le guidant une étape à la fois.
 
 ## Le problème qu'on règle
 
 Les outils du même genre donnent une idée et un texte à coller dans une IA, puis laissent le débutant seul. Il se retrouve bloqué tout de suite : il ne sait pas mettre en ligne, ni choisir un produit, ni trouver des clients.
 
-FirstSale ne s'arrête pas à l'idée. Il livre la boutique, puis accompagne jusqu'à la première vente.
+FirstShop ne s'arrête pas à l'idée. Il livre la boutique, puis accompagne jusqu'à la première vente.
 
 ## Le parcours complet
 
@@ -38,7 +38,7 @@ FirstSale ne s'arrête pas à l'idée. Il livre la boutique, puis accompagne jus
 
 ## Repères de prix du marché
 
-FirstMRR, le concurrent le plus proche, vend 17,99 € le mois, 29,99 € les trois mois (la formule la plus choisie) et 69,99 € l'année. Les prix de FirstSale ne sont pas fixés.
+FirstMRR, le concurrent le plus proche, vend 17,99 € le mois, 29,99 € les trois mois (la formule la plus choisie) et 69,99 € l'année. Les prix de FirstShop ne sont pas fixés.
 
 ## Acquisition prévue
 
@@ -50,7 +50,7 @@ Objectif du fondateur : 30 à 50 nouveaux clients par jour.
 
 ## Périmètre (validé par Martin le 30/11/2026)
 
-Promesse : « Crée ta première boutique. Obtiens ta première vente. » FirstSale n'est pas un accompagnement e-commerce complet. On fait cinq choses, pas plus :
+Promesse : « Crée ta première boutique. Obtiens ta première vente. » FirstShop n'est pas un accompagnement e-commerce complet. On fait cinq choses, pas plus :
 
 1. **On crée sa boutique**, déjà faite et propre (style, couleur, police, nom, produit, textes, photos).
 2. **On lui explique comment connecter Shopify.**
@@ -58,7 +58,7 @@ Promesse : « Crée ta première boutique. Obtiens ta première vente. » FirstS
 4. **On lui explique comment configurer son produit** sur Shopify : l'importer (par exemple avec DSers), régler le prix et son vrai délai de livraison.
 5. **On lui explique comment le vendre** : une campagne pub, ou du contenu organique s'il n'a pas de budget.
 
-Les fournisseurs et les commandes restent de son côté, sur Shopify. Pas d'API fournisseur chez FirstSale. Le catalogue de produits proposés est une liste tenue à jour par nous, par univers et selon la saison, avec nos photos (générées une fois par produit avec Nano Banana via kie.ai, à partir des photos du fournisseur, sans changer le produit).
+Les fournisseurs et les commandes restent de son côté, sur Shopify. Pas d'API fournisseur chez FirstShop. Le catalogue de produits proposés est une liste tenue à jour par nous, par univers et selon la saison, avec nos photos (générées une fois par produit avec Nano Banana via kie.ai, à partir des photos du fournisseur, sans changer le produit).
 
 ## Les réponses du parcours pilotent tout
 
@@ -77,5 +77,5 @@ Les réponses sont gardées (aujourd'hui dans le navigateur, puis dans Supabase 
 1. ~~Comment la boutique est créée~~ : **décidé, Shopify** (on prépare la boutique, l'utilisateur connecte son compte, notre application l'y envoie).
 2. **Prestataire de paiement** : Whop envisagé par Martin (à confirmer).
 3. ~~Prix et formules~~ : **décidé**, 24,90 € / 49,90 € (mise en avant) / 119 €, voir `src/lib/a-fixer.ts`.
-4. **Le nom** : une application Shopify s'appelle déjà « firstsale » (Chronulus AI, firstsale.app) et un outil d'emails s'appelle FirstSales.io. À vérifier auprès de l'INPI avant d'acheter le domaine et de déposer la marque.
-5. **Le nom de domaine** : firstsale.com est parké (probablement cher), firstsale.fr à vérifier.
+4. ~~Le nom~~ : **décidé le 30/11/2026, FirstShop** (FirstSale abandonné : nom et domaines déjà pris, et une application Shopify s'appelle déjà « firstsale »). firstshop.com et firstshop.fr sont réservés mais sans site : rachat à tenter. Libres au 30/11 : firstshop.app, firstshop.io, firstshop.co, firstshop.eu, getfirstshop.com/.fr, gofirstshop.com/.fr. À vérifier : INPI, comptes TikTok et Instagram, boutique d'applications Shopify.
+5. **Le nom de domaine** : à acheter (voir ci-dessus).

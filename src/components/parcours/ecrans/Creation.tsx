@@ -1,6 +1,6 @@
 "use client";
 
-// Phase 5 — « FirstSale crée ta boutique » : les textes de SA boutique sont écrits pour lui (route /api/boutique).
+// Phase 5 — « FirstShop crée ta boutique » : les textes de SA boutique sont écrits pour lui (route /api/boutique).
 // Le code qui défile, c'est leur vraie écriture, au fil de l'eau : l'attente dure le temps réel de la création.
 // Si la création échoue (réseau, limite), on garde les textes de base de son univers et on continue.
 
@@ -144,7 +144,7 @@ export function EcranCreation({ p, suivant }: { p: Profil; suivant: () => void }
   return (
     <div className="flex flex-col gap-6 pt-[1svh] lg:pt-[3svh]">
       <div className="lg:mx-auto lg:w-full lg:max-w-[1000px]">
-        <EnTete sur={p.nomBoutique} titre={etat === "ecrit" ? "FirstSale crée ta boutique" : "Ta boutique est créée"} />
+        <EnTete sur={p.nomBoutique} titre={etat === "ecrit" ? "FirstShop crée ta boutique" : "Ta boutique est créée"} />
       </div>
 
       <div className="grid gap-6 lg:mx-auto lg:w-full lg:max-w-[1000px] lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start lg:gap-12">

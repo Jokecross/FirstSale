@@ -53,7 +53,7 @@ export const ETAPES: Etape[] = [
   // Phase 4 — Ton compte
   { id: "compte", type: "ecran", phase: 4 },
   // Phase 5 — La révélation
-  // La vraie création des textes de sa boutique (FirstSale crée ta boutique), puis la boutique
+  // La vraie création des textes de sa boutique (FirstShop crée ta boutique), puis la boutique
   { id: "creation", type: "ecran", phase: 5 },
   { id: "revelation", type: "ecran", phase: 5 },
   // Phase 6 — La suite

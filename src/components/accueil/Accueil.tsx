@@ -80,7 +80,7 @@ export function Accueil() {
         className="px-3 pt-[max(12px,env(safe-area-inset-top))] sm:px-6 sm:pt-5"
       >
         <div className="barre-verre mx-auto flex max-w-[1120px] items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-3.5 sm:pl-4">
-          <Link href="/" aria-label="FirstSale, accueil" className="flex min-h-11 items-center no-underline">
+          <Link href="/" aria-label="FirstShop, accueil" className="flex min-h-11 items-center no-underline">
             <Logo />
           </Link>
           <nav className="flex items-center gap-0.5 text-[15px] font-medium sm:gap-1">

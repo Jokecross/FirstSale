@@ -12,7 +12,7 @@
 // for the links. Every rule in the scoped <style> is .hwf- prefixed and nothing
 // is fetched: the faces come from the host page or the fallback stacks.
 //
-// Changes from the original (FirstSale):
+// Changes from the original (FirstShop):
 // - `backToTopLabel` prop, so the link can be translated.
 // - The options ref is refreshed in an effect instead of during render
 //   (the react-hooks/refs lint rule of Next 16 forbids writing a ref in render).

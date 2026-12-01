@@ -51,8 +51,8 @@ export function PiedDePage() {
   return (
     <HalftoneWordmarkFooter
       className="pied-de-page"
-      wordmark="firstsale"
-      label="FirstSale"
+      wordmark="firstshop"
+      label="FirstShop"
       meta="© 2026 · Tous droits réservés"
       columns={COLONNES}
       backToTopLabel="Haut de page ↑"

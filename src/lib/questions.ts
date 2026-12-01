@@ -86,7 +86,7 @@ export const QUESTIONS = {
     colonnes: 1,
     options: [
       { label: "Ma boutique en ligne", message: "C’est fait dès aujourd’hui. On visera ta première vente ensuite.", icone: Store },
-      { label: "Ma première vente", message: "C’est exactement ce pour quoi FirstSale existe.", icone: ShoppingBag },
+      { label: "Ma première vente", message: "C’est exactement ce pour quoi FirstShop existe.", icone: ShoppingBag },
       { label: "Mes 10 premières ventes", message: "Ambitieux et faisable : on commence par la première.", icone: TrendingUp },
       { label: "Je veux surtout apprendre", message: "Tu apprendras en faisant, une étape à la fois.", icone: GraduationCap },
     ],

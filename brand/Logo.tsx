@@ -1,4 +1,4 @@
-// Logo FirstSale : le signe (F en mouvement) et le nom.
+// Logo FirstShop : le signe (F en mouvement) et le nom.
 // Le signe prend la couleur du texte courant (currentColor).
 
 export function LogoMark({ size = 24, className }: { size?: number; className?: string }) {
@@ -28,7 +28,7 @@ export function Logo({ className }: { className?: string }) {
         <LogoMark size={22} />
       </span>
       <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 22, letterSpacing: "-0.02em" }}>
-        FirstSale
+        FirstShop
       </span>
     </span>
   );

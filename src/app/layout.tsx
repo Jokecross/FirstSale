@@ -5,7 +5,7 @@ import { jakarta } from "./polices";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FirstSale — Crée ta première boutique",
+  title: "FirstShop — Crée ta première boutique",
   description: "Dis ce que tu veux vendre, on t'accompagne jusqu'à ta première commande.",
 };
 

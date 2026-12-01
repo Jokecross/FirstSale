@@ -79,7 +79,7 @@ export function MesVentesOnglet() {
         </Link>
       </div>
       <AVenir icone={ShoppingBag}>
-        Les vrais chiffres (visites, paniers, ventes) s’affichent dès que les boutiques sont branchées à FirstSale.
+        Les vrais chiffres (visites, paniers, ventes) s’affichent dès que les boutiques sont branchées à FirstShop.
       </AVenir>
     </div>
   );

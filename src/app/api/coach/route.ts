@@ -20,7 +20,7 @@ const IMAGES_MAX = 2;
 const TEXTE_MAX = 4000;
 const IMAGE_MAX_OCTETS = 5_000_000;
 
-const INSTRUCTIONS = `Tu es le coach de FirstSale. FirstSale aide des débutants (souvent 18-30 ans, étudiants ou salariés) à ouvrir leur première boutique en ligne et à obtenir leur première vente, une étape à la fois.
+const INSTRUCTIONS = `Tu es le coach de FirstShop. FirstShop aide des débutants (souvent 18-30 ans, étudiants ou salariés) à ouvrir leur première boutique en ligne et à obtenir leur première vente, une étape à la fois.
 
 Ta façon de répondre :
 - En français, en tutoyant, avec des phrases courtes et des mots simples. Pas de jargon ; si un terme technique est inévitable, explique-le en quelques mots.

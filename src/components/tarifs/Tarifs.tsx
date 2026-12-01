@@ -42,7 +42,7 @@ export function Tarifs() {
       {/* Barre du haut, comme sur l'accueil */}
       <header className="px-3 pt-[max(12px,env(safe-area-inset-top))] sm:px-6 sm:pt-5">
         <div className="barre-verre mx-auto flex max-w-[1120px] items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-3.5 sm:pl-4">
-          <Link href="/" aria-label="FirstSale, accueil" className="flex min-h-11 items-center no-underline">
+          <Link href="/" aria-label="FirstShop, accueil" className="flex min-h-11 items-center no-underline">
             <Logo />
           </Link>
           <nav className="flex items-center gap-0.5 text-[15px] font-medium sm:gap-1">
@@ -160,7 +160,7 @@ export function Tarifs() {
                   <ShieldCheck aria-hidden="true" size={24} strokeWidth={1.9} />
                 </span>
                 <span className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold tracking-[0.06em] text-orange uppercase">Garantie FirstSale</span>
+                  <span className="text-[13px] font-semibold tracking-[0.06em] text-orange uppercase">Garantie FirstShop</span>
                   <span className="text-[21px] leading-snug font-bold tracking-[-0.01em]">{GARANTIE}</span>
                   <span className="text-[16px] leading-normal text-brume">{GARANTIE_DETAIL}</span>
                 </span>

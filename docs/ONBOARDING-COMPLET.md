@@ -19,7 +19,7 @@ Le parcours doit donner tellement de valeur avant le prix que l'utilisateur veut
 
 Les concurrents font répondre à des questions, affichent un score, puis demandent de payer pour « débloquer un plan ». L'utilisateur paie pour une promesse.
 
-FirstSale fait l'inverse : **l'utilisateur construit sa boutique pendant le parcours** (son style, son nom, son premier produit) et la voit, à son nom, avant l'écran de prix. Il ne paie pas pour une promesse, il paie pour mettre en ligne quelque chose qui existe déjà et qu'il a choisi lui-même.
+FirstShop fait l'inverse : **l'utilisateur construit sa boutique pendant le parcours** (son style, son nom, son premier produit) et la voit, à son nom, avant l'écran de prix. Il ne paie pas pour une promesse, il paie pour mettre en ligne quelque chose qui existe déjà et qu'il a choisi lui-même.
 
 Cinq principes à respecter sur tous les écrans :
 
@@ -62,7 +62,7 @@ Aide : « Choisis un objectif. On construit ton parcours pour l'atteindre. »
 | Réponse | Message affiché |
 |---|---|
 | Ma boutique en ligne | C'est fait dès aujourd'hui. On visera ta première vente ensuite. |
-| Ma première vente | C'est exactement ce pour quoi FirstSale existe. |
+| Ma première vente | C'est exactement ce pour quoi FirstShop existe. |
 | Mes 10 premières ventes | Ambitieux et faisable : on commence par la première. |
 | Je veux surtout apprendre | Tu apprendras en faisant, une étape à la fois. |
 
@@ -97,7 +97,7 @@ Titre : « On prépare ton parcours, {Prénom}. » Trois lignes qui se cochent :
 Sous-titre : « {Prénom} · {niche} · {heures} par semaine »
 
 - **Ce que tu as déjà** : trois lignes tirées de ses réponses. Exemples : « Tu sais ce que tu veux vendre », « Tu as {heures} par semaine », « Tu veux une première vente, pas un rêve ».
-- **Ce qu'on règle pour toi** : les lignes de la question 8, chacune avec la solution de FirstSale.
+- **Ce qu'on règle pour toi** : les lignes de la question 8, chacune avec la solution de FirstShop.
 
 Pas de score sur 100. Bouton : « Voir mon parcours ».
 
@@ -210,7 +210,7 @@ Titre : « {nom de la boutique} est en ligne. » L'adresse de la boutique, un bo
 
 Titre : « Montre ta boutique. » Une image prête à partager en story (nom de la boutique et adresse) et des boutons de partage. Puis : « Voir mon étape du jour ».
 
-C'est aussi un levier d'acquisition : chaque boutique partagée fait connaître FirstSale.
+C'est aussi un levier d'acquisition : chaque boutique partagée fait connaître FirstShop.
 
 ---
 
