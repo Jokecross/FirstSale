@@ -6,9 +6,10 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Image as IconeImage, Link2, PenLine, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VisuelProduit } from "@/components/boutique/VisuelProduit";
 import { detecter, type Analyse, type Entree } from "@/lib/analyse";
+import { reduire } from "@/lib/image";
 import { NICHES, prixConseille } from "@/lib/catalogue";
 import { parcours, type EtatParcours } from "@/lib/parcours-store";
 import { QUESTIONS, UNIVERS, devinerUnivers } from "@/lib/questions";
@@ -89,8 +90,19 @@ export function EcranAnalyse({ e }: { e: EtatParcours }) {
       window.clearInterval(t);
       arret.abort();
     };
+    // Une seule fois par entrée : si une capture est ajoutée ici, l'écran est recréé (clé dans Parcours).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const fichier = useRef<HTMLInputElement>(null);
+  const [erreur, setErreur] = useState(false);
+  async function ajouterCapture(f: File | undefined) {
+    if (!f) return;
+    const image = await reduire(f);
+    setErreur(!image);
+    // On garde le texte (et donc le lien fournisseur) et on relance l'analyse avec la capture.
+    if (image) parcours.demarrer(entree.texte, image);
+  }
 
   const Icone = sorte === "capture" ? IconeImage : sorte === "lien" ? Link2 : PenLine;
   const lignes = [
@@ -175,11 +187,32 @@ export function EcranAnalyse({ e }: { e: EtatParcours }) {
           ) : a.type === "idee" && a.univers !== "aucune" ? (
             <EnTete sur="On a compris" titre={`Ton univers : ${NOM_UNIVERS[a.univers]}`} aide={a.resume || "On va te proposer des produits qui se vendent bien dans cet univers."} />
           ) : (
-            <EnTete
-              sur="Pas de souci"
-              titre="On t’aide à trouver ton produit"
-              aide={sorte === "lien" ? "On n’a pas pu lire ce lien. Réponds à quelques questions, ou reviens coller une capture de la page." : "On n’a pas trouvé de produit précis : quelques questions, et on te propose les bons."}
-            />
+            <>
+              <EnTete
+                sur="Pas de souci"
+                titre={sorte === "lien" ? "Ajoute une capture de ton produit" : "On t’aide à trouver ton produit"}
+                aide={
+                  sorte === "lien"
+                    ? "Ce site ne nous laisse pas lire sa page. Fais une capture d’écran de la page du produit : on la lit en quelques secondes."
+                    : "On n’a pas trouvé de produit précis : quelques questions, et on te propose les bons."
+                }
+              />
+              {sorte !== "capture" && (
+                <div className="flex flex-col gap-2">
+                  <input ref={fichier} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(ev) => void ajouterCapture(ev.target.files?.[0])} />
+                  <button
+                    type="button"
+                    onClick={() => fichier.current?.click()}
+                    className="flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/[.07] px-5 text-[16px] font-semibold text-white hover:border-white/50"
+                  >
+                    <IconeImage aria-hidden="true" size={19} strokeWidth={2} />
+                    Ajouter une capture de la page
+                  </button>
+                  {erreur && <p className="m-0 text-[14px] text-orange">Image non lisible, essaie une capture en PNG ou JPEG.</p>}
+                  <p className="m-0 text-center text-[14px] text-[#8f95ad]">Ou continue : on te guide avec quelques questions.</p>
+                </div>
+              )}
+            </>
           )}
           <p className="m-0 text-[14px] text-[#8f95ad]">
             Univers retenu : {QUESTIONS.vendre.options[e.choix.vendre ?? UNIVERS.aucune]?.label}. Tu pourras le changer à la question suivante.

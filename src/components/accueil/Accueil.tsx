@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@brand/Logo";
 import { PastilleGarantie } from "@/components/Garantie";
 import { detecter } from "@/lib/analyse";
+import { reduire } from "@/lib/image";
 import { parcours, useParcours } from "@/lib/parcours-store";
 import { ActiviteRecente } from "./ActiviteRecente";
 import { LigneRotative, VARIANTES } from "./LigneRotative";
@@ -29,21 +30,6 @@ const EXEMPLES = [
   "Je n’ai pas encore d’idée, aide-moi à en trouver une…",
 ];
 
-/** Réduit une image (capture d'écran) avant de l'envoyer : 1600 px maximum, JPEG. */
-async function reduire(fichier: File): Promise<string | null> {
-  if (!/^image\/(png|jpe?g|webp|heic|heif)$/i.test(fichier.type) || fichier.size > 25_000_000) return null;
-  try {
-    const bitmap = await createImageBitmap(fichier);
-    const r = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(bitmap.width * r);
-    c.height = Math.round(bitmap.height * r);
-    c.getContext("2d")!.drawImage(bitmap, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", 0.82);
-  } catch {
-    return null;
-  }
-}
 
 /** Le texte d'exemple se tape tout seul quand la zone est vide. */
 function useExempleTape() {

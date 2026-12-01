@@ -192,7 +192,7 @@ export function Parcours() {
       case "aide":
         return <EcranAide e={e} />;
       case "analyse":
-        return <EcranAnalyse e={e} />;
+        return <EcranAnalyse key={e.entree?.image ? "capture" : "texte"} e={e} />;
       case "revelation":
         return <EcranRevelation p={p} />;
       case "suite":
