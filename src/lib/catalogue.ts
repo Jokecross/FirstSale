@@ -8,6 +8,7 @@ import {
   Shirt, Smartphone, Sparkles, Droplet, Watch, type LucideIcon,
 } from "lucide-react";
 import { UNIVERS } from "./questions";
+import { NOUVEAUX, type IdSelection } from "./selection";
 
 export type Niche = "mode" | "sport" | "maison" | "beaute" | "tech" | "aucune";
 
@@ -183,6 +184,8 @@ export type IdProduit =
   | "sweat" | "lunettes" | "montre" | "gourde" | "elastiques" | "sacSport" | "lampe" | "bougie"
   | "vase" | "jade" | "miroir" | "brosse" | "support" | "ecouteurs" | "lampeBureau"
   | "bouleCristal" | "diffuseur" | "projecteurEtoiles" | "reveilBois" | "guirlandePhotos" | "chouchous" | "lisseur" | "bandeau" | "pinceaux" | "sacBanane" | "collier" | "porteCartes" | "gants" | "corde" | "roueAbdos" | "massage" | "tapisYoga" | "brassard" | "chargeur" | "anneauLumineux" | "barreEcran" | "souris"
+  /** La sélection FirstShop de la semaine (lib/selection.ts). */
+  | IdSelection
   /** Le produit que le visiteur a collé lui-même (capture, lien, description). */
   | "perso";
 
@@ -214,6 +217,9 @@ export const PHOTOS: Record<string, VuePhoto[]> = {
   lampe: ["clair", "scene"], bougie: ["clair", "scene"], vase: ["clair"], jade: ["clair", "scene"], miroir: ["clair", "scene"],
   brosse: ["clair"], gourde: ["clair", "scene"], elastiques: ["clair"], sacSport: ["clair"], support: ["clair", "scene"],
   ecouteurs: ["clair"], lampeBureau: ["clair"], sweat: ["clair"], lunettes: ["clair"], montre: ["clair"],
+  // La sélection de la semaine : une photo studio chacun
+  ...Object.fromEntries(Object.keys(NOUVEAUX).map((id) => [id, ["clair"] as VuePhoto[]])),
+  organisateur: ["clair", "scene"],
 };
 export type VuePhoto = "clair" | "sombre" | "scene" | "detail";
 
@@ -287,18 +293,21 @@ const P = {
   anneauLumineux: { id: "anneauLumineux", nom: "Anneau lumineux sur trépied", prix: "32,90 €", pourquoi: "L’outil des créateurs de contenu : il parle directement à ta cible.", icone: Lightbulb, teinte: "#E3E3E8", atouts: ["Pour les créateurs", "Facile à montrer"], fournisseur: F("1005006727789303", "11,79 €", "3 000", "4,9") },
   barreEcran: { id: "barreEcran", nom: "Barre lumineuse pour écran", prix: "27,90 €", pourquoi: "Elle éclaire le bureau sans refléter sur l’écran : parfaite pour étudier.", icone: Lightbulb, teinte: "#D4D8DE", atouts: ["Utile pour étudier", "Setup"], fournisseur: F("1005009582350684", "8,29 €", "10 000", "4,9") },
   souris: { id: "souris", nom: "Souris sans fil lumineuse", prix: "22,90 €", pourquoi: "Une souris colorée qui donne du style au bureau, à petit prix.", icone: Smartphone, teinte: "#CBC3E6", atouts: ["Look gaming", "Petit prix"], fournisseur: F("1005008405941960", "7,29 €", "10 000", "4,9") },
-} satisfies Record<Exclude<IdProduit, "perso">, Produit>;
+} satisfies Record<Exclude<IdProduit, "perso" | IdSelection>, Produit>;
 
 /** Tous les produits de la sélection (écran 14 : la recherche les passe en revue). */
-export const TOUS_LES_PRODUITS: Produit[] = Object.values(P);
+export const TOUS_LES_PRODUITS: Produit[] = [...Object.values(P), ...Object.values(NOUVEAUX)];
 
+const N = NOUVEAUX;
+
+/** Ordre affiché à l’écran 14 (les 3 premiers sont mis en avant). La sélection de la semaine se mêle au fond de catalogue. */
 export const PRODUITS: Record<Niche, Produit[]> = {
-  mode: [P.sweat, P.sacBanane, P.montre, P.lunettes, P.collier, P.porteCartes, P.gants],
-  sport: [P.gourde, P.elastiques, P.tapisYoga, P.corde, P.massage, P.roueAbdos, P.sacSport, P.brassard],
-  maison: [P.lampe, P.diffuseur, P.bougie, P.bouleCristal, P.projecteurEtoiles, P.reveilBois, P.vase, P.guirlandePhotos],
-  beaute: [P.jade, P.lisseur, P.miroir, P.bandeau, P.brosse, P.pinceaux, P.chouchous],
-  tech: [P.chargeur, P.support, P.barreEcran, P.anneauLumineux, P.ecouteurs, P.souris, P.lampeBureau],
-  aucune: [P.diffuseur, P.lampe, P.gourde, P.bouleCristal, P.lisseur, P.chargeur, P.porteCartes, P.tapisYoga],
+  mode: [N.echarpe, N.chaussettesHiver, P.montre, P.sacBanane, N.bague, P.gants, P.collier, P.porteCartes, P.sweat, N.ceinture, N.toteBag, N.sacBandouliere, N.casquette, N.bouclesOreilles, N.pinceCrabe, P.lunettes],
+  sport: [N.bandesTissu, P.elastiques, N.gourde2L, P.tapisYoga, N.planchePompes, N.gantsMuscu, N.chaussettesYoga, P.corde, P.massage, P.roueAbdos, N.shaker, N.balleMassage, N.sangleCheville, N.bandeauSport, P.gourde, P.sacSport, P.brassard],
+  maison: [N.plaid, N.veilleuseNuage, P.lampe, N.bougiesLed, P.diffuseur, N.mugChauffant, P.bouleCristal, P.projecteurEtoiles, N.lampeCoucherSoleil, N.miniHumidificateur, N.housseCoussin, P.guirlandePhotos, P.bougie, P.reveilBois, N.horlogeMurale, N.vaseVerre, P.vase, N.boiteRangement],
+  beaute: [N.bonnetSatin, N.bigoudis, P.lisseur, N.miroirPoche, P.jade, N.trousse, P.miroir, N.rouleauGlace, P.brosse, P.pinceaux, N.limeOngles, N.organisateur, N.eponges, P.bandeau, N.servietteCheveux, N.brosseDemelante, P.chouchous, N.boiteBijoux],
+  tech: [N.chauffeMains, N.microCravate, N.percheSelfie, P.chargeur, P.support, P.anneauLumineux, P.barreEcran, N.lampeLivre, N.trepiedFlexible, N.supportTablette, N.hubUsbC, P.souris, P.ecouteurs, P.lampeBureau, N.supportCasque, N.reposePoignet],
+  aucune: [N.plaid, N.chauffeMains, P.diffuseur, N.veilleuseNuage, N.bonnetSatin, P.lampe, N.echarpe, N.bandesTissu, N.microCravate, P.gourde, P.bouleCristal, P.lisseur, N.mugChauffant, P.chargeur, N.bigoudis, N.chaussettesHiver, P.tapisYoga, P.porteCartes, N.miroirPoche, N.percheSelfie],
 };
 
 // ---- Noms proposés (écran 13) ----
@@ -350,7 +359,7 @@ export type Fiche = {
 const NOIR = "#1E1E24";
 const BLANC = "#F4F2EE";
 
-export const FICHES: Record<IdProduit, Fiche> = {
+export const FICHES: Record<Exclude<IdProduit, IdSelection>, Fiche> = {
   bouleCristal: { benefices: ["Gravure 3D dans le verre", "Socle en bois lumineux", "Alimentée par USB"], option: { label: "Motif", valeurs: [{ nom: "Saturne" }, { nom: "Lune" }, { nom: "Galaxie" }] }, description: "Une sphère de verre gravée en 3D qui s’illumine sur son socle en bois." },
   diffuseur: { benefices: ["Brume effet flamme", "Diffuse tes huiles", "Silencieux"], option: { label: "Couleur", valeurs: [{ nom: "Noir" }, { nom: "Blanc" }] }, description: "Un diffuseur d’arômes dont la brume ressemble à une petite flamme." },
   projecteurEtoiles: { benefices: ["Projette étoiles et galaxies", "Plusieurs disques", "Minuteur"], option: { label: "Couleur", valeurs: [{ nom: "Noir" }] }, description: "Un projecteur qui couvre ton plafond d’étoiles et de galaxies." },
@@ -524,7 +533,7 @@ export const produitDe = (id: IdProduit): Produit => TOUS_LES_PRODUITS.find((p) 
 const euros = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 
 /** La fiche d'un produit : la sienne s'il l'a collé, sinon celle du catalogue. */
-export const ficheDe = (p: Produit): Fiche => p.fiche ?? FICHES[p.id];
+export const ficheDe = (p: Produit): Fiche => p.fiche ?? FICHES[p.id as keyof typeof FICHES];
 
 /** Prix de vente conseillé : environ 2,8 fois le prix d'achat, arrondi à ,90 (une recommandation, il le règle sur Shopify). */
 export function prixConseille(achat: number | null): string {

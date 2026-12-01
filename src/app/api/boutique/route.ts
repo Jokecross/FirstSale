@@ -7,7 +7,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { tropGros, verifier } from "@/lib/serveur/protection";
-import { FICHES, NICHES, STYLES, TOUS_LES_PRODUITS, type IdProduit, type Niche } from "@/lib/catalogue";
+import { ficheDe, NICHES, STYLES, TOUS_LES_PRODUITS, type IdProduit, type Niche } from "@/lib/catalogue";
 
 const MODELE = "claude-haiku-5-5";
 
@@ -79,7 +79,7 @@ export async function POST(requete: Request) {
 
 
   const produit = TOUS_LES_PRODUITS.find((p) => p.id === e.produit);
-  const fiche = FICHES[e.produit];
+  const fiche = produit ? ficheDe(produit) : undefined;
   const faits = [
     `Nom de la boutique : ${e.nom}`,
     `Univers : ${UNIVERS[e.niche]}`,
@@ -92,8 +92,8 @@ export async function POST(requete: Request) {
         ]
       : [
           `Produit : ${produit!.nom}`,
-          `Faits sur le produit : ${fiche.benefices.join(" ; ")}. ${fiche.description} ${produit!.pourquoi}`,
-          `Choix proposés : ${fiche.option.label.toLowerCase()} (${fiche.option.valeurs.map((v) => v.nom).join(", ")})`,
+          `Faits sur le produit : ${fiche!.benefices.join(" ; ")}. ${fiche!.description} ${produit!.pourquoi}`,
+          `Choix proposés : ${fiche!.option.label.toLowerCase()} (${fiche!.option.valeurs.map((v) => v.nom).join(", ")})`,
         ]),
   ].filter(Boolean).join("\n");
 

@@ -13,6 +13,7 @@ import {
   COULEURS, NOMS, POLICES, POLICE_DU_STYLE, PRODUITS, STYLES, THEMES, TOUS_LES_PRODUITS, couleursDe, ecart, produitDe, produitPerso, styleDuTheme, type Niche, type Produit,
 } from "@/lib/catalogue";
 import { parcours, type EtatParcours } from "@/lib/parcours-store";
+import { SEMAINE } from "@/lib/selection";
 import type { Profil } from "@/lib/profil";
 import { COURBE, EnTete } from "../ui";
 
@@ -352,7 +353,7 @@ function Recherche({ p, fin }: { p: Profil; fin: () => void }) {
       exit={{ opacity: 0, y: -8, transition: { duration: 0.25 } }}
       className="flex flex-col gap-7"
     >
-      <EnTete titre="On cherche ton premier produit" aide="On passe le catalogue au crible de tes critères." />
+      <EnTete titre="On cherche ton premier produit" aide={`On passe la sélection FirstShop de la ${SEMAINE.libelle} au crible de tes critères.`} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-center lg:gap-12">
         <div className="relative mx-auto grid w-full max-w-[min(320px,calc(100svh-400px))] grid-cols-3 gap-2 overflow-hidden rounded-[20px] p-1 lg:max-w-[420px] lg:gap-2.5" aria-hidden="true">
           {tuiles.map(({ produit, retenu }, k) => {
@@ -459,6 +460,10 @@ export function EcranProduit({ e, p }: { e: EtatParcours; p: Profil }) {
                 : `${catalogue.length} produits qui se vendent déjà bien, choisis pour toi. Tu pourras en changer ensuite.`
             }
           />
+          <p className="-mt-3 m-0 flex items-center gap-2 text-[14px] font-semibold text-brume">
+            <Sparkles aria-hidden="true" size={15} strokeWidth={2} className="text-orange" />
+            La sélection FirstShop · {SEMAINE.court}
+          </p>
           <div role="radiogroup" aria-label="Ton premier produit" className="grid gap-3 lg:grid-cols-3 lg:gap-5">
             {produits.map((pr, i) => {
               const choisi = estChoisi(pr);
