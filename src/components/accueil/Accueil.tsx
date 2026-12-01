@@ -1,0 +1,211 @@
+"use client";
+
+import { ArrowRight, UserRound } from "lucide-react";
+import { motion } from "motion/react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Logo } from "@brand/Logo";
+import { PastilleGarantie } from "@/components/Garantie";
+import { parcours, useParcours } from "@/lib/parcours-store";
+import { ActiviteRecente } from "./ActiviteRecente";
+import { LigneRotative, VARIANTES } from "./LigneRotative";
+import "./saisie.css";
+
+const COURBE = [0.2, 0.7, 0.2, 1] as const;
+
+// Apparition en montant, blocs décalés de 0,08 à 0,1 s
+const monter = (delai: number) => ({
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.9, delay: delai, ease: COURBE },
+});
+
+const EXEMPLES = [
+  "Je veux vendre des accessoires de sport…",
+  "Une boutique de déco pour petits appartements…",
+  "Je n’ai pas encore d’idée, aide-moi à en trouver une…",
+];
+
+/** Le texte d'exemple se tape tout seul quand la zone est vide. */
+function useExempleTape() {
+  const [texte, setTexte] = useState(EXEMPLES[0]);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let p = 0;
+    let i = 0;
+    let pause = 0;
+    const id = window.setInterval(() => {
+      if (pause > 0) return void pause--;
+      const s = EXEMPLES[p];
+      if (i < s.length) {
+        i++;
+        setTexte(s.slice(0, i));
+      } else {
+        pause = 28;
+        i = 0;
+        p = (p + 1) % EXEMPLES.length;
+      }
+    }, 55);
+    return () => window.clearInterval(id);
+  }, []);
+  return texte;
+}
+
+export function Accueil() {
+  const router = useRouter();
+  const { idee } = useParcours();
+  const [texte, setTexte] = useState<string | null>(null);
+  const zone = useRef<HTMLTextAreaElement>(null);
+  const cadre = useRef<HTMLFormElement>(null);
+  const exemple = useExempleTape();
+  const valeur = texte ?? idee; // reprend ce qu'il avait écrit s'il revient en arrière
+
+  useEffect(() => {
+    router.prefetch("/parcours");
+  }, [router]);
+
+  function lancer() {
+    parcours.demarrer(valeur);
+    router.push("/parcours");
+  }
+
+  return (
+    <div className="relative flex min-h-dvh flex-col">
+      {/* Barre du haut : une pilule flottante en verre fumé (même famille que la zone de saisie) */}
+      <motion.header
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: COURBE }}
+        className="px-3 pt-[max(12px,env(safe-area-inset-top))] sm:px-6 sm:pt-5"
+      >
+        <div className="barre-verre mx-auto flex max-w-[1120px] items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-3.5 sm:pl-4">
+          <Link href="/" aria-label="FirstSale, accueil" className="flex min-h-11 items-center no-underline">
+            <Logo />
+          </Link>
+          <nav className="flex items-center gap-0.5 text-[15px] font-medium sm:gap-1">
+            <Link
+              href="/tarifs"
+              className="hidden min-h-11 items-center rounded-full px-4 text-brume no-underline transition-colors hover:bg-white/[.07] hover:text-white sm:flex"
+            >
+              Tarifs
+            </Link>
+            <Link
+              href="/connexion"
+              aria-label="Connexion"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-brume no-underline transition-colors hover:bg-white/[.07] hover:text-white sm:px-4"
+            >
+              {/* Sur téléphone, une icône ; sur ordinateur, le mot */}
+              <UserRound aria-hidden="true" size={20} strokeWidth={1.9} className="sm:hidden" />
+              <span className="hidden sm:inline">Connexion</span>
+            </Link>
+            <Link
+              href="/parcours"
+              onClick={() => parcours.demarrer(valeur)}
+              className="bouton-halo group ml-1 flex min-h-11 items-center gap-1.5 rounded-full bg-white pr-3.5 pl-4.5 font-semibold text-nuit no-underline transition-transform duration-200 hover:-translate-y-px active:scale-[.98]"
+            >
+              Commencer
+              <ArrowRight aria-hidden="true" size={17} strokeWidth={2.4} className="transition-transform duration-200 group-hover:translate-x-0.5 max-[359px]:hidden" />
+            </Link>
+          </nav>
+        </div>
+      </motion.header>
+
+      <main className="flex flex-1 flex-col items-center justify-center gap-5 px-5 pb-[6svh] pt-6 text-center sm:gap-[26px] sm:px-6 sm:pb-[4svh]">
+        <motion.h1
+          {...monter(0)}
+          className="m-0 max-w-[1100px] font-display text-[clamp(20px,calc(7.35vw-3.8px),64px)] font-bold leading-[1.08] tracking-[-0.035em]"
+        >
+          {/* Le point final est rapproché : avec l'approche serrée, il paraît décollé en Plus Jakarta Sans */}
+          Crée ta première boutique<span className="-ml-[0.06em]">.</span>
+          <br />
+          {/* Seconde ligne : change toutes les quelques secondes (lue une seule fois par les lecteurs d'écran) */}
+          <span className="sr-only">{VARIANTES[0]}</span>
+          <LigneRotative />
+        </motion.h1>
+
+        <motion.p {...monter(0.08)} className="m-0 max-w-[520px] text-[17px] leading-normal text-brume sm:text-[19px]">
+          Dis ce que tu veux vendre, on t’accompagne jusqu’à ta première commande.
+        </motion.p>
+
+        {/* Zone de saisie, verre fumé (saisie.css) */}
+        <motion.form
+          {...monter(0.18)}
+          ref={cadre}
+          onSubmit={(e) => {
+            e.preventDefault();
+            lancer();
+          }}
+          onPointerMove={(e) => {
+            // Le reflet suit le pointeur
+            const r = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
+            e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+          }}
+          onPointerLeave={(e) => {
+            e.currentTarget.style.removeProperty("--x");
+            e.currentTarget.style.removeProperty("--y");
+          }}
+          onClick={(e) => {
+            // Un clic n'importe où dans le cadre place le curseur dans le texte
+            if (!(e.target as HTMLElement).closest("button")) zone.current?.focus();
+          }}
+          className="saisie mt-4 flex w-full max-w-[680px] cursor-text flex-col gap-1 p-3 pl-4 text-left sm:mt-6 sm:p-4 sm:pl-5"
+        >
+          <span aria-hidden="true" className="saisie-calque saisie-reflet" />
+          <span aria-hidden="true" className="saisie-calque saisie-eclat" />
+          <span aria-hidden="true" className="saisie-calque saisie-bord-chaud" />
+
+          <textarea
+            ref={zone}
+            className="champ min-h-[60px] w-full resize-none border-0 bg-transparent px-0.5 pt-1.5 text-[18px] font-medium leading-[1.5] text-white sm:min-h-[56px] sm:pt-1"
+            aria-label="Décris la boutique que tu veux créer"
+            rows={2}
+            enterKeyHint="go"
+            placeholder={exemple}
+            value={valeur}
+            onChange={(e) => setTexte(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                lancer();
+              }
+            }}
+          />
+          <div className="flex items-center justify-between gap-3">
+            {/* Aide discrète, sur ordinateur seulement (au doigt, on appuie sur la flèche) */}
+            <span className="hidden items-center gap-2 pl-0.5 text-sm text-[#8f95ad] sm:[@media(pointer:fine)]:flex">
+              <kbd className="rounded-md border border-white/15 bg-white/[.04] px-1.5 py-0.5 font-text text-[12px] leading-none text-brume">
+                Entrée
+              </kbd>
+              pour commencer
+            </span>
+            <button
+              type="submit"
+              aria-label="Créer ma boutique"
+              className="saisie-envoi ml-auto flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border-0 text-nuit transition-transform duration-200 hover:scale-[1.06] active:scale-95"
+            >
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+            </button>
+          </div>
+        </motion.form>
+
+        <motion.ul
+          {...monter(0.28)}
+          className="m-0 flex list-none flex-wrap items-center justify-center gap-x-7 gap-y-3 p-0 text-sm font-medium text-brume"
+        >
+          <li className="basis-full sm:basis-auto">
+            <PastilleGarantie />
+          </li>
+          <li>Produit choisi avec toi</li>
+          <li>Avec ou sans budget pub</li>
+        </motion.ul>
+      </main>
+
+      {/* Notifications d'activité (exemples étiquetés tant qu'il n'y a pas de vrais clients) */}
+      <ActiviteRecente />
+    </div>
+  );
+}

@@ -1,0 +1,104 @@
+/* FirstSale — variables de design. Voir docs/CHARTE.md. */
+
+:root {
+  /* Couleurs */
+  --nuit: #06070c;
+  --surface: #12131d;
+  --blanc: #ffffff;
+  --brume: #c9cddd;
+  --trait: rgba(255, 255, 255, 0.16);
+  --trait-fort: rgba(255, 255, 255, 0.5);
+  --voile: rgba(255, 255, 255, 0.04);
+  --voile-fort: rgba(255, 255, 255, 0.12);
+
+  --creme: #ffe9cf;
+  --orange: #ff9a4d;
+  --rose: #ff5fa8;
+  --orange-plein: #ff8140;
+  --degrade-chaud: linear-gradient(90deg, var(--creme), var(--orange) 45%, var(--rose));
+
+  --lueur-bleue: #2450ff;
+  --lueur-rose: #ff3d9a;
+  --lueur-orange: #ff5a1f;
+
+  --encadre-fond: rgba(255, 154, 77, 0.12);
+  --encadre-trait: rgba(255, 154, 77, 0.4);
+
+  /* Typographie : une seule police, Plus Jakarta Sans, branchée avec next/font */
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-text: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Arrondis */
+  --r-case: 18px;
+  --r-carte: 20px;
+  --r-saisie: 28px;
+  --r-pastille: 999px;
+
+  /* Mouvement */
+  --courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duree-ecran: 0.55s;
+  --duree-accueil: 0.9s;
+  --duree-barre: 0.45s;
+}
+
+html,
+body {
+  background: var(--nuit);
+  color: var(--blanc);
+  font-family: var(--font-text);
+}
+
+/* Texte en dégradé chaud : seconde ligne du titre uniquement */
+.texte-chaud {
+  background: var(--degrade-chaud);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Apparition d'un écran ou d'un bloc */
+@keyframes monter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.monter {
+  animation: monter var(--duree-ecran) var(--courbe) both;
+}
+
+/* Dérive lente des halos du fond */
+@keyframes deriver {
+  from {
+    transform: translate3d(-5%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5%, -3%, 0) scale(1.1);
+  }
+}
+
+/* Ligne d'horizon : grand cercle dont seul le haut dépasse en bas de l'écran.
+   --hauteur : 26vh sur la page d'accueil, 9vh dans le parcours. */
+.horizon {
+  position: absolute;
+  left: -45vw;
+  width: 190vw;
+  height: 190vw;
+  bottom: calc(-190vw + var(--hauteur, 26vh));
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 0%, #17132e 0%, var(--nuit) 22%);
+  box-shadow:
+    0 -1.5px 0 0 rgba(255, 255, 255, 0.7),
+    0 -24px 90px 0 rgba(255, 120, 60, 0.5),
+    0 -70px 220px 20px rgba(110, 70, 255, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monter {
+    animation: none;
+  }
+}

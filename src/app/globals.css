@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "../../design/tokens.css";
+
+/* Petits écrans en hauteur (iPhone avec les barres de Safari) : on resserre pour que tout tienne sans couper. */
+@custom-variant court (@media (max-height: 760px));
+
+/* Une seule police, Plus Jakarta Sans, chargée par next/font (polices.ts) : titres et textes. */
+:root {
+  --font-display: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-text: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --placeholder: #8f95ad;
+}
+
+@theme inline {
+  --color-nuit: var(--nuit);
+  --color-surface: var(--surface);
+  --color-brume: var(--brume);
+  --color-creme: var(--creme);
+  --color-orange: var(--orange);
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
+  --ease-fs: var(--courbe);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a {
+    color: var(--blanc);
+  }
+
+  ::selection {
+    background: rgba(255, 154, 77, 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.85);
+    outline-offset: 3px;
+  }
+}
+
+/* Halos du fond (page d'accueil) */
+.halo {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: deriver 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Champs : texte d'exemple plus discret que le texte saisi */
+.champ::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+.champ:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo {
+    animation: none;
+  }
+}
+
+
+/* Aperçu de boutique, style Coloré : le bandeau du haut défile (le texte est répété 6 fois). */
+.defile-boutique {
+  animation: defile-boutique 14s linear infinite;
+}
+@keyframes defile-boutique {
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+
+/* Parcours : barre de défilement masquée dans les écrans de téléphone */
+.sans-barre {
+  scrollbar-width: none;
+}
+.sans-barre::-webkit-scrollbar {
+  display: none;
+}
+
+/* Écran de l'offre : la case de consentement clignote quand on clique sur payer sans l'avoir cochée */
+@keyframes rappel {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 154, 77, 0); }
+  30% { box-shadow: 0 0 0 6px rgba(255, 154, 77, 0.45); }
+}
+.rappel {
+  border-color: var(--orange) !important;
+  animation: rappel 0.9s ease 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .defile-boutique,
+  .rappel {
+    animation: none;
+  }
+}
+
+/* Aperçu de boutique : contenu centré, fonds et bandeaux sur toute la largeur */
+.boutique-contenu {
+  max-width: var(--boutique-max, none);
+  margin-inline: auto;
+}

@@ -1,0 +1,10 @@
+/* Lettre de la ligne rotative : le dégradé chaud de la charte, découpé dans la lettre.
+   Sa taille et sa position sont posées en JS pour que le dégradé reste continu sur la ligne. */
+.lettre-chaude {
+  background-image: var(--degrade-chaud);
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  will-change: transform, opacity, filter;
+}

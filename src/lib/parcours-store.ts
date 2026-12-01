@@ -1,0 +1,132 @@
+"use client";
+
+// Réponses du parcours, gardées entre les écrans et entre les pages.
+// Copie dans sessionStorage : un rechargement ou un retour arrière ne fait rien perdre.
+// (Supabase viendra plus tard, une fois les écrans validés.)
+
+import { useSyncExternalStore } from "react";
+import { FORMULE_RECOMMANDEE } from "./a-fixer";
+import type { TextesBoutique } from "./catalogue";
+import { devinerUnivers } from "./questions";
+
+export type EtatParcours = {
+  /** Ce que le visiteur a écrit sur la page d'accueil. */
+  idee: string;
+  /** Index de l'écran courant dans ETAPES. */
+  etape: number;
+  /** Réponses à choix unique : questions, style, produit, formule (index de l'option). */
+  choix: Record<string, number>;
+  /** Réponses à choix multiples (question 8). */
+  multiples: Record<string, number[]>;
+  prenom: string;
+  /** Nom de la boutique (écran 13). */
+  nom: string;
+  email: string;
+  /** Case de consentement de l'écran d'offre. */
+  accord: boolean;
+  /** Après le paiement : boutique publiée en lien privé, ou envoyée sur Shopify. */
+  publication: "" | "prive" | "shopify";
+  /** Textes écrits pour sa boutique (écran « creation »). */
+  textes: TextesBoutique | null;
+};
+
+const CLE = "firstsale:parcours:v2";
+const INITIAL: EtatParcours = {
+  idee: "",
+  etape: 0,
+  choix: { formule: FORMULE_RECOMMANDEE },
+  multiples: {},
+  prenom: "",
+  nom: "",
+  email: "",
+  accord: false,
+  publication: "",
+  textes: null,
+};
+
+let etat: EtatParcours = INITIAL;
+let charge = false;
+const abonnes = new Set<() => void>();
+
+function charger() {
+  if (charge || typeof window === "undefined") return;
+  charge = true;
+  try {
+    const brut = window.sessionStorage.getItem(CLE);
+    if (brut) etat = { ...INITIAL, ...JSON.parse(brut) };
+  } catch {
+    /* stockage indisponible (navigation privée…) : on garde l'état en mémoire */
+  }
+}
+
+function ecrire(suivant: EtatParcours) {
+  etat = suivant;
+  try {
+    window.sessionStorage.setItem(CLE, JSON.stringify(etat));
+  } catch {
+    /* idem */
+  }
+  abonnes.forEach((f) => f());
+}
+
+function abonner(f: () => void) {
+  abonnes.add(f);
+  return () => abonnes.delete(f);
+}
+
+function lire() {
+  charger();
+  return etat;
+}
+
+export function useParcours() {
+  return useSyncExternalStore(abonner, lire, () => INITIAL);
+}
+
+export const parcours = {
+  /** Depuis la page d'accueil : garde le texte et pré-sélectionne la question 1. */
+  demarrer(idee: string) {
+    charger();
+    const texte = idee.trim();
+    const choix = { ...etat.choix };
+    const univers = devinerUnivers(texte);
+    if (univers !== undefined) choix.vendre = univers;
+    else if (texte) delete choix.vendre;
+    ecrire({ ...etat, idee: texte || etat.idee, etape: 0, choix });
+  },
+  choisir(id: string, option: number) {
+    const e = lire();
+    ecrire({ ...e, choix: { ...e.choix, [id]: option } });
+  },
+  /** Coche ou décoche une réponse d'une question à choix multiples. */
+  basculer(id: string, option: number) {
+    const e = lire();
+    const avant = e.multiples[id] ?? [];
+    const apres = avant.includes(option) ? avant.filter((o) => o !== option) : [...avant, option].sort();
+    ecrire({ ...e, multiples: { ...e.multiples, [id]: apres } });
+  },
+  allerA(etape: number) {
+    ecrire({ ...lire(), etape });
+  },
+  nommer(prenom: string) {
+    ecrire({ ...lire(), prenom });
+  },
+  nommerBoutique(nom: string) {
+    ecrire({ ...lire(), nom });
+  },
+  renseignerEmail(email: string) {
+    ecrire({ ...lire(), email });
+  },
+  accepter(accord: boolean) {
+    ecrire({ ...lire(), accord });
+  },
+  ecrireTextes(textes: TextesBoutique | null) {
+    ecrire({ ...lire(), textes });
+  },
+  publier(publication: EtatParcours["publication"]) {
+    ecrire({ ...lire(), publication });
+  },
+  recommencer() {
+    ecrire(INITIAL);
+  },
+};

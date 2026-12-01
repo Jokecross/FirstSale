@@ -1,0 +1,150 @@
+/* Zone de saisie de l'accueil : verre fumé, net et uniforme.
+   - surface sombre presque opaque : on devine les halos derrière, sans taches de couleur ;
+   - bordure fine et régulière, avec un liseré clair en haut (l'épaisseur du verre) ;
+   - grande ombre douce dessous, pour la détacher du fond ;
+   - un reflet très léger suit le pointeur, un éclat traverse la zone une fois au chargement ;
+   - quand on écrit, la bordure prend le dégradé chaud de la charte. */
+
+.saisie {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r-saisie);
+  background: rgba(16, 17, 26, 0.84);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  backdrop-filter: blur(24px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 24px 64px -16px rgba(0, 0, 0, 0.7);
+  transition:
+    border-color 0.3s var(--courbe),
+    box-shadow 0.3s var(--courbe);
+}
+
+.saisie:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Les calques décoratifs sont sous le contenu */
+.saisie > :not(.saisie-calque) {
+  position: relative;
+  z-index: 1;
+}
+
+.saisie-calque {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Bordure chaude quand on écrit (1 px, masquée pour ne garder que le contour) */
+.saisie-bord-chaud {
+  padding: 1px;
+  background: linear-gradient(120deg, var(--creme), var(--orange) 45%, var(--rose));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.35s var(--courbe);
+}
+.saisie:focus-within .saisie-bord-chaud {
+  opacity: 0.9;
+}
+.saisie:focus-within {
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 24px 64px -16px rgba(0, 0, 0, 0.7),
+    0 0 0 4px rgba(255, 154, 77, 0.08);
+}
+
+/* Reflet très léger qui suit le pointeur (variables --x et --y posées en JS) */
+.saisie-reflet {
+  background: radial-gradient(
+    320px circle at var(--x, 50%) var(--y, -40%),
+    rgba(255, 255, 255, 0.06),
+    transparent 60%
+  );
+}
+
+/* Éclat qui traverse la zone une fois, après son apparition */
+.saisie-eclat {
+  overflow: hidden;
+}
+.saisie-eclat::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.06) 50%, transparent);
+  transform: translateX(-130%) skewX(-12deg);
+  animation: saisie-eclat 1.5s var(--courbe) 1.1s both;
+}
+@keyframes saisie-eclat {
+  to {
+    transform: translateX(380%) skewX(-12deg);
+  }
+}
+
+/* Bouton d'envoi : blanc plein, net */
+.saisie-envoi {
+  background: #fff;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saisie-eclat::before {
+    animation: none;
+    opacity: 0;
+  }
+  .saisie,
+  .saisie-bord-chaud {
+    transition: none;
+  }
+}
+
+/* Barre du haut : pilule flottante en verre fumé */
+.barre-verre {
+  background: rgba(16, 17, 26, 0.55);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  backdrop-filter: blur(20px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 36px -14px rgba(0, 0, 0, 0.7);
+}
+
+/* Bouton « Commencer » : un liseré clair autour et un halo doux, plus fort au survol */
+.bouton-halo {
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.07),
+    0 6px 22px -6px rgba(255, 255, 255, 0.35);
+  transition:
+    transform 0.2s var(--courbe),
+    box-shadow 0.3s var(--courbe);
+}
+.bouton-halo:hover {
+  box-shadow:
+    0 0 0 5px rgba(255, 255, 255, 0.1),
+    0 8px 30px -6px rgba(255, 190, 150, 0.55);
+}
+
+/* Notification d'activité : même verre fumé que la barre du haut */
+.notif-verre {
+  background: rgba(18, 19, 29, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 40px -14px rgba(0, 0, 0, 0.75);
+}

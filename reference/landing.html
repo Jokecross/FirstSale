@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FirstSale — page d'accueil (maquette de référence)</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070C}
+a{color:#FFFFFF}a:hover{color:#FFD9B8}
+@keyframes sway{from{transform:translate3d(-5%,0,0) scale(1)}to{transform:translate3d(5%,-3%,0) scale(1.1)}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);animation:sway 18s ease-in-out infinite alternate}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.warm{background:linear-gradient(90deg,#FFE9CF,#FF9A4D 45%,#FF5FA8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ask::placeholder{color:#8F95AD}
+.ask:focus{outline:none}
+.box{transition:border-color .2s ease}
+.box:focus-within{border-color:rgba(255,255,255,.5)}
+.chip{transition:background .2s ease,border-color .2s ease}
+.chip:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.go{transition:transform .2s ease}
+.go:hover{transform:scale(1.06);color:#06070C}
+@media (prefers-reduced-motion:reduce){.blob,.rise{animation:none}}
+</style>
+</head>
+<body>
+<div style="position: relative; overflow: hidden; min-height: 100vh; box-sizing: border-box; background: #06070C; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none">
+<div class="blob" style="left: -8vw; bottom: -4vh; width: 46vw; height: 46vh; background: #2450FF; opacity: .75"></div>
+<div class="blob" style="left: 30vw; bottom: 2vh; width: 40vw; height: 40vh; background: #FF3D9A; opacity: .6; animation-duration: 23s"></div>
+<div class="blob" style="right: -8vw; bottom: -4vh; width: 46vw; height: 46vh; background: #FF5A1F; opacity: .75; animation-duration: 20s; animation-direction: alternate-reverse"></div>
+<div style="position: absolute; left: -45vw; width: 190vw; height: 190vw; bottom: calc(-190vw + 26vh); border-radius: 50%; background: radial-gradient(ellipse at 50% 0%, #17132E 0%, #06070C 22%); box-shadow: 0 -1.5px 0 0 rgba(255,255,255,.7), 0 -24px 90px 0 rgba(255,120,60,.5), 0 -70px 220px 20px rgba(110,70,255,.45)"></div>
+</div>
+
+<div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 40px">
+<a href="#haut" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF; font-family: 'Instrument Sans', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em">
+<span style="width: 30px; height: 30px; border-radius: 9px; background: #FFFFFF; color: #06070C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 96 96"><path d="M22 20H78L66 36H40V42H68L58 56H40V76H22Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"></path></svg></span>FirstSale</a>
+<div style="display: flex; align-items: center; gap: 28px; font-size: 15px; font-weight: 500">
+<a href="#haut" style="text-decoration: none; padding: 12px 0; color: #C9CDDD">Tarifs</a>
+<a href="#haut" style="text-decoration: none; padding: 12px 0; color: #C9CDDD">Connexion</a>
+<a href="onboarding.html" style="text-decoration: none; color: #06070C; background: #FFFFFF; padding: 12px 20px; border-radius: 999px; font-weight: 600">Commencer</a>
+</div>
+</div>
+
+<div id="haut" style="position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 24px 24px 15vh; text-align: center">
+<h1 class="rise" style="margin: 0; max-width: 1100px; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(30px, 4.8vw, 68px); line-height: 1.06; letter-spacing: -0.04em">Crée ta première boutique.<br><span class="warm">Obtiens tes premières ventes.</span></h1>
+<p class="rise" style="animation-delay: .08s; margin: 0; max-width: 520px; font-size: 19px; line-height: 1.5; color: #C9CDDD">Dis ce que tu veux vendre, on t'accompagne jusqu'à ta première commande.</p>
+
+<div class="rise box" style="animation-delay: .18s; width: 100%; max-width: 720px; box-sizing: border-box; margin-top: 10px; padding: 20px 20px 16px; border-radius: 28px; background: rgba(13,14,22,.78); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 30px 80px rgba(0,0,0,.5); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: flex; flex-direction: column; gap: 16px; text-align: left">
+<textarea class="ask" aria-label="Décris la boutique que tu veux créer" rows="2" id="ask" placeholder="Je veux vendre…" style="width: 100%; box-sizing: border-box; resize: none; border: 0; background: transparent; color: #FFFFFF; font: 500 19px/1.45 Inter, system-ui, sans-serif; padding: 6px 6px 0"></textarea>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span id="chips" style="display: contents"></span>
+</div>
+<a class="go" href="onboarding.html" aria-label="Créer ma boutique" style="width: 48px; height: 48px; flex: none; border-radius: 50%; background: #FFFFFF; color: #06070C; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+</a>
+</div>
+</div>
+
+<div class="rise" style="animation-delay: .28s; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; font-size: 14px; font-weight: 500; color: #C9CDDD">
+<span>Boutique en ligne aujourd'hui</span>
+<span>Produit choisi avec toi</span>
+<span>Avec ou sans budget pub</span>
+</div>
+</div>
+</div>
+<script>
+var chips=[['Mode','Je veux vendre des vêtements et des accessoires de mode.'],['Sport','Je veux vendre des accessoires de sport.'],['Maison','Je veux vendre de la déco et des objets pour la maison.'],['Beauté','Je veux vendre des produits de beauté et de soin.'],['Pas d’idée','Je n’ai pas encore d’idée, propose-moi des produits.']];
+var ask=document.getElementById('ask'),box=document.getElementById('chips');
+chips.forEach(function(c){var b=document.createElement('button');b.className='chip';b.textContent=c[0];b.style.cssText='min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#E4E6F0;font:500 14px Inter,system-ui,sans-serif;cursor:pointer';b.onclick=function(){ask.value=c[1]};box.appendChild(b)});
+var ph=['Je veux vendre des accessoires de sport…','Une boutique de déco pour petits appartements…','Je n’ai pas encore d’idée, aide-moi à en trouver une…'],p=0,i=0,hold=0;
+setInterval(function(){if(hold>0){hold--;return}var s=ph[p];if(i<s.length){i++;ask.placeholder=s.slice(0,i)}else{hold=28;i=0;p=(p+1)%ph.length}},55);
+</script>
+</body>
+</html>
