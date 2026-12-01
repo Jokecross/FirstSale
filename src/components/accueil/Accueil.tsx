@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, UserRound } from "lucide-react";
+import { ArrowRight, ImagePlus, Link2, UserRound, X } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@brand/Logo";
 import { PastilleGarantie } from "@/components/Garantie";
+import { detecter } from "@/lib/analyse";
 import { parcours, useParcours } from "@/lib/parcours-store";
 import { ActiviteRecente } from "./ActiviteRecente";
 import { LigneRotative, VARIANTES } from "./LigneRotative";
@@ -23,9 +24,26 @@ const monter = (delai: number) => ({
 
 const EXEMPLES = [
   "Je veux vendre des accessoires de sport…",
-  "Une boutique de déco pour petits appartements…",
+  "Colle le lien de ton produit AliExpress…",
+  "Ou ajoute une capture d’écran de ton produit…",
   "Je n’ai pas encore d’idée, aide-moi à en trouver une…",
 ];
+
+/** Réduit une image (capture d'écran) avant de l'envoyer : 1600 px maximum, JPEG. */
+async function reduire(fichier: File): Promise<string | null> {
+  if (!/^image\/(png|jpe?g|webp|heic|heif)$/i.test(fichier.type) || fichier.size > 25_000_000) return null;
+  try {
+    const bitmap = await createImageBitmap(fichier);
+    const r = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bitmap.width * r);
+    c.height = Math.round(bitmap.height * r);
+    c.getContext("2d")!.drawImage(bitmap, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  } catch {
+    return null;
+  }
+}
 
 /** Le texte d'exemple se tape tout seul quand la zone est vide. */
 function useExempleTape() {
@@ -65,8 +83,20 @@ export function Accueil() {
     router.prefetch("/parcours");
   }, [router]);
 
+  const [image, setImage] = useState<string | null>(null);
+  const [erreurImage, setErreurImage] = useState(false);
+  const fichier = useRef<HTMLInputElement>(null);
+  const sorte = detecter({ texte: valeur, image: image ?? undefined });
+
+  async function ajouter(f: File | undefined | null) {
+    if (!f) return;
+    const r = await reduire(f);
+    setErreurImage(!r);
+    if (r) setImage(r);
+  }
+
   function lancer() {
-    parcours.demarrer(valeur);
+    parcours.demarrer(valeur, image ?? undefined);
     router.push("/parcours");
   }
 
@@ -101,7 +131,7 @@ export function Accueil() {
             </Link>
             <Link
               href="/parcours"
-              onClick={() => parcours.demarrer(valeur)}
+              onClick={() => parcours.demarrer(valeur, image ?? undefined)}
               className="bouton-halo group ml-1 flex min-h-11 items-center gap-1.5 rounded-full bg-white pr-3.5 pl-4.5 font-semibold text-nuit no-underline transition-transform duration-200 hover:-translate-y-px active:scale-[.98]"
             >
               Commencer
@@ -125,13 +155,29 @@ export function Accueil() {
         </motion.h1>
 
         <motion.p {...monter(0.08)} className="m-0 max-w-[520px] text-[17px] leading-normal text-brume sm:text-[19px]">
-          Dis ce que tu veux vendre, on t’accompagne jusqu’à ta première commande.
+          Dis ce que tu veux vendre ou colle ton produit. On t’accompagne jusqu’à ta première commande.
         </motion.p>
 
         {/* Zone de saisie, verre fumé (saisie.css) */}
         <motion.form
           {...monter(0.18)}
           ref={cadre}
+          onPaste={(ev) => {
+            // Coller une capture d'écran (téléphone ou ordinateur)
+            const f = Array.from(ev.clipboardData.files).find((x) => x.type.startsWith("image/"));
+            if (f) {
+              ev.preventDefault();
+              void ajouter(f);
+            }
+          }}
+          onDragOver={(ev) => ev.preventDefault()}
+          onDrop={(ev) => {
+            const f = Array.from(ev.dataTransfer.files).find((x) => x.type.startsWith("image/"));
+            if (f) {
+              ev.preventDefault();
+              void ajouter(f);
+            }
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             lancer();
@@ -159,7 +205,7 @@ export function Accueil() {
           <textarea
             ref={zone}
             className="champ min-h-[60px] w-full resize-none border-0 bg-transparent px-0.5 pt-1.5 text-[18px] font-medium leading-[1.5] text-white sm:min-h-[56px] sm:pt-1"
-            aria-label="Décris la boutique que tu veux créer"
+            aria-label="Décris ce que tu veux vendre, ou colle le lien de ton produit"
             rows={2}
             enterKeyHint="go"
             placeholder={exemple}
@@ -172,13 +218,58 @@ export function Accueil() {
               }
             }}
           />
+          {/* Capture ajoutée */}
+          {image && (
+            <span className="relative mb-1 flex w-fit items-center gap-3 rounded-2xl border border-white/15 bg-white/[.05] p-1.5 pr-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (data URL) */}
+              <img src={image} alt="Ta capture" className="size-12 rounded-xl object-cover" />
+              <span className="text-[14px] font-medium text-white">Capture ajoutée</span>
+              <button
+                type="button"
+                aria-label="Retirer la capture"
+                onClick={() => setImage(null)}
+                className="flex size-9 cursor-pointer items-center justify-center rounded-full border-0 bg-white/10 text-white hover:bg-white/20"
+              >
+                <X aria-hidden="true" size={15} strokeWidth={2.4} />
+              </button>
+            </span>
+          )}
           <div className="flex items-center justify-between gap-3">
-            {/* Aide discrète, sur ordinateur seulement (au doigt, on appuie sur la flèche) */}
-            <span className="hidden items-center gap-2 pl-0.5 text-sm text-[#8f95ad] sm:[@media(pointer:fine)]:flex">
-              <kbd className="rounded-md border border-white/15 bg-white/[.04] px-1.5 py-0.5 font-text text-[12px] leading-none text-brume">
-                Entrée
-              </kbd>
-              pour commencer
+            <span className="flex min-w-0 items-center gap-2">
+              <input
+                ref={fichier}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(ev) => {
+                  void ajouter(ev.target.files?.[0]);
+                  ev.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => fichier.current?.click()}
+                className="flex min-h-11 flex-none cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[.05] px-3.5 text-[14px] font-medium text-brume transition-colors hover:border-white/35 hover:text-white"
+              >
+                <ImagePlus aria-hidden="true" size={18} strokeWidth={1.9} />
+                <span>Capture</span>
+              </button>
+              {/* Ce qu'on a détecté, sinon l'aide clavier (ordinateur) */}
+              <span className="truncate text-sm text-[#8f95ad]" aria-live="polite">
+                {erreurImage ? (
+                  <span className="text-orange">Image non lisible, essaie une capture en PNG ou JPEG.</span>
+                ) : sorte === "lien" ? (
+                  <span className="flex items-center gap-1.5 text-creme">
+                    <Link2 aria-hidden="true" size={15} strokeWidth={2} /> Lien détecté
+                  </span>
+                ) : sorte === "capture" ? null : (
+                  <span className="hidden items-center gap-2 sm:[@media(pointer:fine)]:flex">
+                    <kbd className="rounded-md border border-white/15 bg-white/[.04] px-1.5 py-0.5 font-text text-[12px] leading-none text-brume">Entrée</kbd>
+                    pour commencer
+                  </span>
+                )}
+              </span>
             </span>
             <button
               type="submit"

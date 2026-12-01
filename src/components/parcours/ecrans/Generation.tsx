@@ -25,7 +25,7 @@ import { ApercuBoutique } from "@/components/boutique/ApercuBoutique";
 import { ApercuDouble } from "@/components/boutique/ApercuDouble";
 import { Telephone } from "@/components/boutique/Cadres";
 import { PastilleGarantie } from "@/components/Garantie";
-import { COULEURS, FICHES, POLICES, THEMES, slug, styleDuTheme, themeDe } from "@/lib/catalogue";
+import { COULEURS, ficheDe, POLICES, THEMES, slug, styleDuTheme, themeDe } from "@/lib/catalogue";
 import { parcours, type EtatParcours } from "@/lib/parcours-store";
 import type { Profil } from "@/lib/profil";
 import { COURBE, EnTete, NotePrototype } from "../ui";
@@ -37,7 +37,7 @@ type Ligne = { t: "commentaire" | "code"; texte: string; etape: number };
 
 /** Les lignes de réglage de sa boutique, groupées par étape (0 à 5). */
 function lignesDe(p: Profil, e: EtatParcours): Ligne[] {
-  const f = FICHES[p.produit.id];
+  const f = ficheDe(p.produit);
   const police =
     POLICES[e.choix.police ?? (p.style.id === "luxe" ? 1 : 0)]?.nom ??
     "Moderne";

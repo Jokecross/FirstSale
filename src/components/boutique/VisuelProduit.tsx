@@ -22,6 +22,8 @@ type Props = {
   photo?: VuePhoto;
   /** Largeur d'affichage, pour charger la bonne taille d'image. */
   tailles?: string;
+  /** Photo fournie (produit collé par le visiteur) : prioritaire sur tout le reste. */
+  src?: string | null;
 };
 
 function vueDe(fond: Fond, zoom: number): VuePhoto {
@@ -38,8 +40,16 @@ function fondDe(fond: Fond, teinte: string): string | undefined {
   return `radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, ${teinte} 38%, white) 0%, color-mix(in srgb, ${teinte} 70%, white) 55%, ${teinte} 100%)`;
 }
 
-export function VisuelProduit({ id, teinte, fond = "studio", className = "", style, zoom = 1, origine = "50% 50%", photo, tailles = "(min-width: 1024px) 40vw, 80vw" }: Props) {
+export function VisuelProduit({ id, teinte, fond = "studio", className = "", style, zoom = 1, origine = "50% 50%", photo, tailles = "(min-width: 1024px) 40vw, 80vw", src }: Props) {
   const brut = useId();
+  if (src) {
+    return (
+      <div className={`relative overflow-hidden ${className}`} style={{ background: "#F2F0EC", ...style }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- photo en data URL, non optimisable */}
+        <img src={src} alt="" draggable={false} className="absolute inset-0 size-full object-contain" style={zoom === 1 ? undefined : { transform: `scale(${zoom})`, transformOrigin: origine }} />
+      </div>
+    );
+  }
   const vues = PHOTOS[id];
   if (vues) {
     const voulue = photo ?? vueDe(fond, zoom);
@@ -100,6 +110,16 @@ function Cyl({ id, clair, base, sombre }: { id: string; clair: string; base: str
 }
 
 const DESSINS: Record<IdProduit, Dessin> = {
+  perso: (u, ref) => (
+    <g>
+      <defs>
+        <Deg id={u("carton")} de="#E9D8BC" a="#C9AE84" diag />
+      </defs>
+      <path d="M50 78 L100 56 L150 78 L150 146 L100 168 L50 146 Z" fill={ref("carton")} />
+      <path d="M50 78 L100 100 L150 78 M100 100 L100 168" stroke="#A88B62" strokeWidth="3" fill="none" />
+      <path d="M74 67 L124 89" stroke="#F4EBDD" strokeWidth="9" />
+    </g>
+  ),
   sweat: (u, ref) => (
     <g>
       <defs>

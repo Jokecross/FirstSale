@@ -5,7 +5,7 @@
 // générés par l'IA à partir de sa vraie boutique.
 
 import { BUDGET_PAR_JOUR } from "./a-fixer";
-import { FICHES, ecart, lienFournisseur, type Niche } from "./catalogue";
+import { ecart, ficheDe, lienFournisseur, type Niche } from "./catalogue";
 import type { Profil } from "./profil";
 
 export type Validation = "verifiee" | "lien" | "chiffres" | "declaration";
@@ -31,7 +31,7 @@ export type Campagne = {
 };
 
 export type Lancement = { type: "lancement"; etapes: string[] };
-export type PageProduit = { type: "page-produit"; description: string; lien: string; achat: string; prix: string; ecart: string };
+export type PageProduit = { type: "page-produit"; description: string; lien: string | null; achat: string; prix: string; ecart: string };
 export type Diagnostic = { type: "diagnostic" };
 export type Attente = { type: "attente"; conseils: string[] };
 
@@ -110,7 +110,7 @@ export function programme(p: Profil): SousEtape[] {
       validation: "verifiee",
       contenu: {
         type: "page-produit",
-        description: `${produit} : ${FICHES[p.produit.id].description} ${FICHES[p.produit.id].benefices.join(", ")}. Livraison suivie, paiement sécurisé, et une équipe qui répond si tu as la moindre question.`,
+        description: `${produit} : ${ficheDe(p.produit).description} ${ficheDe(p.produit).benefices.join(", ")}. Livraison suivie, paiement sécurisé, et une équipe qui répond si tu as la moindre question.`,
         lien: lienFournisseur(p.produit),
         achat: p.produit.fournisseur.achat,
         prix: p.produit.prix,

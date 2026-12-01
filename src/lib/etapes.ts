@@ -8,6 +8,7 @@ export type Etape =
   | { id: "prenom"; type: "prenom"; phase: number }
   | {
       id:
+        | "analyse"
         | "aide"
         | "attente"
         | "depart"
@@ -31,6 +32,8 @@ export type Etape =
 
 export const ETAPES: Etape[] = [
   // Phase 1 — Toi
+  // Seulement s'il a collé quelque chose sur l'accueil (idée, texte, lien, capture) : FirstShop l'analyse
+  { id: "analyse", type: "ecran", phase: 1 },
   { id: "vendre", type: "question", phase: 1 },
   { id: "experience", type: "question", phase: 1 },
   { id: "budget", type: "question", phase: 1 },
@@ -86,6 +89,7 @@ export const AUTOMATIQUES = new Set(["attente", "creation", "generation"]);
 /** Écrans qui ne s'affichent que dans certains cas. */
 export function visible(id: Etape["id"], choix: Record<string, number>) {
   if (id === "aide") return choix.vendre === UNIVERS.aucune;
+  if (id === "analyse") return choix.entree === 1;
   return true;
 }
 

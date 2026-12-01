@@ -51,6 +51,17 @@ Environ 23 écrans. Barre de progression visible du début à la fin, découpée
 
 Voir `PARCOURS.md`. Ce que le visiteur écrit ou choisit est repris à la question 1.
 
+## Phase 0 bis — Ce qu'il colle sur l'accueil (ajouté le 30/11/2026)
+
+La zone de l'accueil accepte : une idée, une description ou un script, un **lien fournisseur** (AliExpress, Temu, Amazon…) ou une **capture d'écran** de page produit (bouton « Capture », coller, glisser-déposer). C'est le geste des vidéos UGC : « j'ai fait une capture du produit, je l'ai collée dans FirstShop, il m'a fait ma boutique ».
+
+Écran « analyse » (premier écran, seulement s'il a collé quelque chose) : FirstShop lit l'entrée (`/api/analyse`, modèle léger qui sait lire les images) et en tire l'univers, et le produit s'il y en a un (nom, description, 3 points forts, variantes, prix fournisseur s'il est lisible, photo). Aucun chiffre inventé : avis, notes et nombre de ventes de la capture sont ignorés.
+- Produit trouvé : « On a trouvé ton produit », prix fournisseur et prix de vente conseillé (environ 2,8 fois le prix d'achat, arrondi à ,90). Son produit passe en premier à l'écran 14 (« Ton produit »), avec 2 alternatives du catalogue, et sa boutique est construite avec (photo, textes).
+- Idée : « Ton univers : … ». Rien d'exploitable ou lien illisible : on le guide avec les questions.
+- Les liens ne sont ouverts que sur une liste de sites marchands connus (sécurité).
+
+À venir : photo studio propre générée à partir de sa capture (Nano Banana) et enregistrement de l'entrée dans Supabase au moment du compte.
+
 ## Phase 1 — Toi
 
 Questions 1 à 5 : voir `PARCOURS.md` (ce que tu veux vendre, déjà vendu en ligne, budget pub, temps par semaine, prénom).

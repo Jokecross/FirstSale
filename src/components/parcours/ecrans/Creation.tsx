@@ -65,7 +65,7 @@ function Ligne({ l }: { l: string }) {
 }
 
 export function EcranCreation({ p, suivant }: { p: Profil; suivant: () => void }) {
-  const cle = cleTextes(p.nomBoutique, p.produit.id, p.niche);
+  const cle = cleTextes(p.nomBoutique, p.produit.id === "perso" ? `perso:${p.produit.nom}` : p.produit.id, p.niche);
   const [brut, setBrut] = useState("");
   const [etat, setEtat] = useState<"ecrit" | "fini" | "repli">("ecrit");
   // Pendant que les textes se préparent (environ 4 s), on écrit les vrais réglages de sa boutique.
@@ -102,7 +102,14 @@ export function EcranCreation({ p, suivant }: { p: Profil; suivant: () => void }
         const r = await fetch("/api/boutique", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nom: p.nomBoutique, niche: p.niche, produit: p.produit.id, style: p.style.id }),
+          body: JSON.stringify({
+            nom: p.nomBoutique,
+            niche: p.niche,
+            produit: p.produit.id,
+            style: p.style.id,
+            // Son propre produit (collé sur l'accueil) : on envoie ce qu'on en a lu.
+            perso: p.produit.id === "perso" ? { nom: p.produit.nom, description: p.produit.fiche?.description, benefices: p.produit.fiche?.benefices, option: p.produit.fiche?.option } : undefined,
+          }),
           signal: arret.signal,
         });
         if (!r.ok || !r.body) throw new Error("indisponible");

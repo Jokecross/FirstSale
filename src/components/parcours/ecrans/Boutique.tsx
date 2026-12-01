@@ -10,7 +10,7 @@ import { Telephone } from "@/components/boutique/Cadres";
 import { BoutonChoisir, PleinEcran } from "@/components/boutique/PleinEcran";
 import { VisuelProduit } from "@/components/boutique/VisuelProduit";
 import {
-  COULEURS, NOMS, POLICES, POLICE_DU_STYLE, PRODUITS, STYLES, THEMES, TOUS_LES_PRODUITS, couleursDe, ecart, produitDe, styleDuTheme, type Niche, type Produit,
+  COULEURS, NOMS, POLICES, POLICE_DU_STYLE, PRODUITS, STYLES, THEMES, TOUS_LES_PRODUITS, couleursDe, ecart, produitDe, produitPerso, styleDuTheme, type Niche, type Produit,
 } from "@/lib/catalogue";
 import { parcours, type EtatParcours } from "@/lib/parcours-store";
 import type { Profil } from "@/lib/profil";
@@ -416,8 +416,17 @@ function Recherche({ p, fin }: { p: Profil; fin: () => void }) {
 
 /** Écran 14 : la recherche, puis trois produits pour son univers. */
 export function EcranProduit({ e, p }: { e: EtatParcours; p: Profil }) {
-  const [cherche, setCherche] = useState(() => !dejaCherche.has(p.niche) && e.choix.produit === undefined);
-  const produits = PRODUITS[p.niche];
+  // Son propre produit (collé sur l'accueil) passe en premier, avec 2 de nos suggestions.
+  const perso = e.analyse?.produit ? produitPerso(e.analyse.produit) : null;
+  const [cherche, setCherche] = useState(() => !perso && !dejaCherche.has(p.niche) && e.choix.produit === undefined);
+  const catalogue = PRODUITS[p.niche];
+  const produits = perso ? [perso, ...catalogue.slice(0, 2)] : catalogue;
+  const estChoisi = (pr: Produit) => (pr.id === "perso" ? e.choix.monProduit === 1 : e.choix.monProduit !== 1 && e.choix.produit === catalogue.indexOf(pr));
+  const choisirProduit = (pr: Produit) => {
+    if (pr.id === "perso") return parcours.choisir("monProduit", 1);
+    parcours.choisir("monProduit", 0);
+    parcours.choisir("produit", catalogue.indexOf(pr));
+  };
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -437,17 +446,20 @@ export function EcranProduit({ e, p }: { e: EtatParcours; p: Profil }) {
           animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: COURBE } }}
           className="flex flex-col gap-7"
         >
-          <EnTete titre="Choisis ton premier produit" aide="3 produits qui se vendent déjà bien, choisis pour toi. Tu pourras en changer ensuite." />
+          <EnTete
+            titre="Choisis ton premier produit"
+            aide={perso ? "Ton produit, et 2 alternatives qui se vendent déjà bien. Tu pourras en changer ensuite." : "3 produits qui se vendent déjà bien, choisis pour toi. Tu pourras en changer ensuite."}
+          />
           <div role="radiogroup" aria-label="Ton premier produit" className="grid gap-3 lg:grid-cols-3 lg:gap-5">
             {produits.map((pr, i) => {
-              const choisi = e.choix.produit === i;
+              const choisi = estChoisi(pr);
               return (
                 <motion.button
                   key={pr.id}
                   type="button"
                   role="radio"
                   aria-checked={choisi}
-                  onClick={() => parcours.choisir("produit", i)}
+                  onClick={() => choisirProduit(pr)}
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, ease: COURBE, delay: 0.08 + i * 0.1 }}
@@ -459,11 +471,15 @@ export function EcranProduit({ e, p }: { e: EtatParcours; p: Profil }) {
                   }`}
                 >
                   <span className="relative w-[112px] flex-none overflow-hidden rounded-[18px] sm:w-[128px] lg:w-full">
-                    <VisuelProduit id={pr.id} teinte={pr.teinte} className="aspect-square" />
-                    <span className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-px text-[12px] font-semibold text-white backdrop-blur">
-                      <Star aria-hidden="true" size={11} strokeWidth={0} className="fill-[#FFC24A]" />
-                      {pr.fournisseur.note}
-                    </span>
+                    <VisuelProduit id={pr.id} teinte={pr.teinte} src={pr.photo} className="aspect-square" />
+                    {pr.id === "perso" ? (
+                      <span className="absolute top-2 left-2 rounded-md bg-orange px-1.5 py-px text-[12px] font-bold text-nuit">Ton produit</span>
+                    ) : (
+                      <span className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-px text-[12px] font-semibold text-white backdrop-blur">
+                        <Star aria-hidden="true" size={11} strokeWidth={0} className="fill-[#FFC24A]" />
+                        {pr.fournisseur.note}
+                      </span>
+                    )}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-1 pr-1 lg:px-2.5 lg:pt-4 lg:pb-2.5">
                     <span className="flex items-start justify-between gap-2">
@@ -476,12 +492,16 @@ export function EcranProduit({ e, p }: { e: EtatParcours; p: Profil }) {
                       Tu le vends <span className="text-[17px] font-bold text-white">{pr.prix}</span>
                     </span>
                     <span className="text-[14px] leading-snug text-brume">
-                      Acheté {pr.fournisseur.achat} : tu gardes <span className="font-semibold text-white">{ecart(pr)}</span> par vente, avant livraison et pub.
+                      {pr.fournisseur.achat === "à vérifier" ? (
+                        "Prix d’achat à vérifier chez ton fournisseur."
+                      ) : (
+                        <>
+                          Acheté {pr.fournisseur.achat} : tu gardes <span className="font-semibold text-white">{ecart(pr)}</span> par vente, avant livraison et pub.
+                        </>
+                      )}
                     </span>
                     <span className="text-[15px] leading-snug text-brume">{pr.pourquoi}</span>
-                    <span className="text-[13px] text-[#8f95ad]">
-                      Déjà {pr.fournisseur.ventes} ventes chez le fournisseur
-                    </span>
+                    {pr.fournisseur.ventes && <span className="text-[13px] text-[#8f95ad]">Déjà {pr.fournisseur.ventes} ventes chez le fournisseur</span>}
                     <span className="mt-auto flex flex-wrap gap-1.5 pt-1">
                       {pr.atouts.map((a) => (
                         <span key={a} className="rounded-full border border-white/15 px-2.5 py-0.5 text-[13px] font-medium text-brume">

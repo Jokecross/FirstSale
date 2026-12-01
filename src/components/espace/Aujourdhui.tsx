@@ -233,15 +233,19 @@ function Contenu({ s }: { s: SousEtape }) {
                 <span className="font-semibold text-white">{c.ecart}</span> par
                 vente, avant livraison et pub.
               </p>
-              <a
-                href={c.lien}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-12 w-fit items-center gap-2 rounded-full border border-white/20 bg-white/[.06] px-5 text-[15px] font-semibold text-white no-underline hover:border-white/40"
-              >
-                Ouvrir sur AliExpress{" "}
-                <ExternalLink aria-hidden="true" size={16} strokeWidth={2} />
-              </a>
+              {c.lien ? (
+                <a
+                  href={c.lien}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 w-fit items-center gap-2 rounded-full border border-white/20 bg-white/[.06] px-5 text-[15px] font-semibold text-white no-underline hover:border-white/40"
+                >
+                  Ouvrir chez le fournisseur{" "}
+                  <ExternalLink aria-hidden="true" size={16} strokeWidth={2} />
+                </a>
+              ) : (
+                <p className="m-0 text-[15px] text-brume">Retrouve la page de ton produit chez ton fournisseur (celle de ta capture).</p>
+              )}
               <p className="m-0 text-[14px] text-[#8f95ad]">
                 Vérifie le prix et le délai vers la France avant de l’importer :
                 ils changent souvent.

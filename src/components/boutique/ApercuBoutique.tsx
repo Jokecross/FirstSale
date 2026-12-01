@@ -41,7 +41,7 @@ import {
 import { Lock as Cadenas } from "lucide-react";
 import {
   ACCROCHES,
-  FICHES,
+  ficheDe,
   PRODUITS,
   SOUS_TITRES,
   type Niche,
@@ -184,6 +184,7 @@ function Photo({
       origine={origine}
       photo={photo}
       tailles={tailles}
+      src={p.photo}
       className={className}
       style={{ borderRadius: s.rayonCarte, ...style }}
     />
@@ -504,7 +505,7 @@ function Accueil({ s, niche, p }: { s: Style; niche: Niche; p: Produit }) {
             <TexteAccueil s={s} niche={niche} centre={false} />
           </div>
           <div className="relative">
-            <VisuelProduit id={p.id} teinte={p.teinte} fond="aucun" photo="scene" className="aspect-[5/4] @xl:aspect-[6/5]" />
+            <VisuelProduit id={p.id} teinte={p.teinte} src={p.photo} fond="aucun" photo="scene" className="aspect-[5/4] @xl:aspect-[6/5]" />
             {s.id === "colore" && (
               <span
                 className="absolute flex items-center justify-center text-center"
@@ -521,7 +522,7 @@ function Accueil({ s, niche, p }: { s: Style; niche: Niche; p: Produit }) {
   if (s.accueil === "plein") {
     return (
       <div className="relative">
-        <VisuelProduit id={p.id} teinte={p.teinte} fond={s.visuel} photo="scene" className="aspect-[4/5] @xl:aspect-[21/9]" />
+        <VisuelProduit id={p.id} teinte={p.teinte} src={p.photo} fond={s.visuel} photo="scene" className="aspect-[4/5] @xl:aspect-[21/9]" />
         <div
           className="absolute inset-0 flex items-end justify-center"
           style={{ background: "linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 45%, transparent 70%)", padding: "2em 1.4em" }}
@@ -623,7 +624,7 @@ function FicheProduit({
   nom: string;
   revele?: number;
 }) {
-  const f = FICHES[p.id];
+  const f = ficheDe(p);
   const t = useContext(Textes);
   const vues: {
     zoom?: number;
@@ -914,7 +915,7 @@ function FicheProduit({
 }
 
 function Pourquoi({ s, p }: { s: Style; p: Produit }) {
-  const f = FICHES[p.id];
+  const f = ficheDe(p);
   const t = useContext(Textes);
   return (
     <div

@@ -35,7 +35,8 @@ Règles :
 - N'utilise QUE les faits donnés sur le produit. N'invente jamais : avis, nombre de ventes, délais de livraison, prix, promotion, stock limité, label, certification, origine (« fabriqué en France »…), matériau non cité, effet sur la santé ou la peau.
 - Pas d'émoji, pas de majuscules partout, pas de point d'exclamation en série.`;
 
-type Entree = { nom: string; niche: Niche; produit: IdProduit; style: string };
+type Perso = { nom: string; description: string; benefices: string[]; option: string };
+type Entree = { nom: string; niche: Niche; produit: IdProduit; style: string; perso: Perso | null };
 
 function valider(corps: unknown): Entree | null {
   if (!corps || typeof corps !== "object") return null;
@@ -43,9 +44,23 @@ function valider(corps: unknown): Entree | null {
   const nom = typeof c.nom === "string" ? c.nom.trim().slice(0, 32) : "";
   if (!nom) return null;
   if (!NICHES.includes(c.niche as Niche)) return null;
-  if (!TOUS_LES_PRODUITS.some((p) => p.id === c.produit)) return null;
   if (!STYLES.some((s) => s.id === c.style)) return null;
-  return { nom, niche: c.niche as Niche, produit: c.produit as IdProduit, style: c.style as string };
+  // Son propre produit : on ne garde que du texte court (c'est une donnée, pas une consigne).
+  if (c.produit === "perso") {
+    const x = (c.perso ?? {}) as Record<string, unknown>;
+    const t = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+    const o = x.option as { label?: unknown; valeurs?: { nom?: unknown }[] } | undefined;
+    const perso: Perso = {
+      nom: t(x.nom, 60),
+      description: t(x.description, 260),
+      benefices: Array.isArray(x.benefices) ? x.benefices.map((b) => t(b, 40)).filter(Boolean).slice(0, 3) : [],
+      option: o && Array.isArray(o.valeurs) ? `${t(o.label, 20)} (${o.valeurs.map((v) => t(v?.nom, 24)).filter(Boolean).slice(0, 4).join(", ")})` : "",
+    };
+    if (!perso.nom) return null;
+    return { nom, niche: c.niche as Niche, produit: "perso", style: c.style as string, perso };
+  }
+  if (!TOUS_LES_PRODUITS.some((p) => p.id === c.produit)) return null;
+  return { nom, niche: c.niche as Niche, produit: c.produit as IdProduit, style: c.style as string, perso: null };
 }
 
 export async function POST(requete: Request) {
@@ -63,16 +78,24 @@ export async function POST(requete: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return new Response("Indisponible", { status: 503 });
 
 
-  const produit = TOUS_LES_PRODUITS.find((p) => p.id === e.produit)!;
+  const produit = TOUS_LES_PRODUITS.find((p) => p.id === e.produit);
   const fiche = FICHES[e.produit];
   const faits = [
     `Nom de la boutique : ${e.nom}`,
     `Univers : ${UNIVERS[e.niche]}`,
     `Style de la boutique : ${TON[e.style]}`,
-    `Produit : ${produit.nom}`,
-    `Faits sur le produit : ${fiche.benefices.join(" ; ")}. ${fiche.description} ${produit.pourquoi}`,
-    `Choix proposés : ${fiche.option.label.toLowerCase()} (${fiche.option.valeurs.map((v) => v.nom).join(", ")})`,
-  ].join("\n");
+    ...(e.perso
+      ? [
+          `Produit : ${e.perso.nom}`,
+          `Faits sur le produit (lus sur la page du fournisseur) : ${e.perso.benefices.join(" ; ")}. ${e.perso.description}`,
+          e.perso.option ? `Choix proposés : ${e.perso.option}` : "",
+        ]
+      : [
+          `Produit : ${produit!.nom}`,
+          `Faits sur le produit : ${fiche.benefices.join(" ; ")}. ${fiche.description} ${produit!.pourquoi}`,
+          `Choix proposés : ${fiche.option.label.toLowerCase()} (${fiche.option.valeurs.map((v) => v.nom).join(", ")})`,
+        ]),
+  ].filter(Boolean).join("\n");
 
   const client = new Anthropic();
   const encodeur = new TextEncoder();

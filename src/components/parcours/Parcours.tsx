@@ -19,6 +19,7 @@ import { EcranOffre } from "./ecrans/Offre";
 import { EcranAttente, EcranDepart, EcranVoie } from "./ecrans/PointDeDepart";
 import { EcranAide, EcranPrenom, EcranQuestion } from "./ecrans/Questions";
 import { EcranGeneration, EcranMaBoutique } from "./ecrans/Generation";
+import { EcranAnalyse } from "./ecrans/Analyse";
 import { EcranCreation } from "./ecrans/Creation";
 import { EcranRevelation } from "./ecrans/Revelation";
 import { EcranFranchise, EcranSuite } from "./ecrans/Suite";
@@ -61,11 +62,13 @@ function pied(i: number, e: EtatParcours): Pied {
       return { label: "Continuer", actif: true };
     case "aide":
       return { label: "Continuer", actif: e.choix.aide !== undefined };
+    case "analyse":
+      return e.analyse ? { label: "Continuer", actif: true } : null;
     case "nom":
       return { label: "Continuer", actif: e.nom.trim().length > 0 };
     case "produit":
       // Pas de bouton pendant la recherche : il apparaît quand un produit est choisi.
-      return e.choix.produit === undefined ? null : { label: "Continuer", actif: true };
+      return e.choix.produit === undefined && e.choix.monProduit !== 1 ? null : { label: "Continuer", actif: true };
     case "compte":
       return { label: "Sauvegarder ma boutique", actif: emailValide(e.email) };
     case "revelation":
@@ -126,11 +129,21 @@ export function Parcours() {
   const p = profil(e);
   const bas = pied(i, e);
   const apresPaiement = etape.phase === 8;
-  const retourPossible = i > 0 && !AUTOMATIQUES.has(etape.id) && !apresPaiement;
+  // Retour possible s'il existe un écran visible avant (on saute ceux qui ne le concernent pas).
+  const precedentVisible = ETAPES.slice(0, i).some((et) => visible(et.id, e.choix) && !AUTOMATIQUES.has(et.id));
+  const retourPossible = precedentVisible && !AUTOMATIQUES.has(etape.id) && !apresPaiement;
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [i]);
+
+  // Écran qui ne le concerne pas (ex. l'analyse s'il n'a rien collé) : on passe au suivant.
+  useEffect(() => {
+    if (!monte || visible(etape.id, e.choix)) return;
+    let suivantVisible = i + 1;
+    while (suivantVisible < ETAPES.length - 1 && !visible(ETAPES[suivantVisible].id, e.choix)) suivantVisible++;
+    parcours.allerA(suivantVisible);
+  }, [monte, i, etape.id, e.choix]);
 
   function aller(cible: number) {
     // En revenant en arrière, on saute les écrans qui avancent seuls (attente, génération).
@@ -155,6 +168,7 @@ export function Parcours() {
   const large = LARGES.has(etape.id);
 
   function ecranCourant() {
+    if (!visible(etape.id, e.choix)) return null;
     if (etape.type === "question") return <EcranQuestion id={etape.id} e={e} p={p} />;
     switch (etape.id) {
       case "prenom":
@@ -177,6 +191,8 @@ export function Parcours() {
         return <EcranIdentite e={e} p={p} />;
       case "aide":
         return <EcranAide e={e} />;
+      case "analyse":
+        return <EcranAnalyse e={e} />;
       case "revelation":
         return <EcranRevelation p={p} />;
       case "suite":

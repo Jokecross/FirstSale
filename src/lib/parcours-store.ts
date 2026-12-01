@@ -6,6 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 import { FORMULE_RECOMMANDEE } from "./a-fixer";
+import type { Analyse, Entree } from "./analyse";
 import type { TextesBoutique } from "./catalogue";
 import { devinerUnivers } from "./questions";
 
@@ -28,6 +29,9 @@ export type EtatParcours = {
   publication: "" | "prive" | "shopify";
   /** Textes écrits pour sa boutique (écran « creation »). */
   textes: TextesBoutique | null;
+  /** Ce qu'il a collé sur l'accueil (texte, lien, capture), et ce qu'on en a compris. */
+  entree: Entree | null;
+  analyse: Analyse | null;
 };
 
 const CLE = "firstsale:parcours:v2";
@@ -42,6 +46,8 @@ const INITIAL: EtatParcours = {
   accord: false,
   publication: "",
   textes: null,
+  entree: null,
+  analyse: null,
 };
 
 let etat: EtatParcours = INITIAL;
@@ -85,14 +91,22 @@ export function useParcours() {
 
 export const parcours = {
   /** Depuis la page d'accueil : garde le texte et pré-sélectionne la question 1. */
-  demarrer(idee: string) {
+  demarrer(idee: string, image?: string) {
     charger();
     const texte = idee.trim();
     const choix = { ...etat.choix };
+    delete choix.monProduit;
+    // Repli immédiat par mots-clés ; l'écran « analyse » affine ensuite.
     const univers = devinerUnivers(texte);
     if (univers !== undefined) choix.vendre = univers;
-    else if (texte) delete choix.vendre;
-    ecrire({ ...etat, idee: texte || etat.idee, etape: 0, choix });
+    else if (texte || image) delete choix.vendre;
+    const entree = texte || image ? { texte, image } : null;
+    if (entree) choix.entree = 1;
+    else delete choix.entree;
+    ecrire({ ...etat, idee: texte || etat.idee, etape: 0, choix, entree, analyse: null, textes: null });
+  },
+  analyser(analyse: Analyse) {
+    ecrire({ ...lire(), analyse });
   },
   choisir(id: string, option: number) {
     const e = lire();

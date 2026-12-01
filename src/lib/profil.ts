@@ -1,6 +1,6 @@
 // Ce qu'on déduit des réponses, pour personnaliser les écrans suivants.
 
-import { NOMS, PRODUITS, STYLES, THEMES, cleTextes, nicheDe, personnaliser, type Niche, type TextesBoutique } from "./catalogue";
+import { NOMS, PRODUITS, STYLES, THEMES, cleTextes, nicheDe, personnaliser, produitPerso, type Niche, type Produit, type TextesBoutique } from "./catalogue";
 import type { EtatParcours } from "./parcours-store";
 import { QUESTIONS, UNIVERS } from "./questions";
 
@@ -15,7 +15,7 @@ export type Profil = {
   voie: "pub" | "contenu";
   nomBoutique: string;
   style: (typeof STYLES)[number];
-  produit: (typeof PRODUITS)[Niche][number];
+  produit: Produit;
   /** Textes écrits pour sa boutique, s'ils correspondent encore à ses choix. */
   textes?: TextesBoutique;
 };
@@ -46,9 +46,9 @@ export function profil(e: EtatParcours): Profil {
       const m = e.choix.modele === undefined ? undefined : THEMES[e.choix.modele];
       return m && m.style === (e.choix.style ?? 0) ? { ...st, accueil: m.accueil, entete: m.entete } : st;
     })(),
-    produit: PRODUITS[niche][e.choix.produit ?? 0],
+    produit: e.choix.monProduit === 1 && e.analyse?.produit ? produitPerso(e.analyse.produit) : PRODUITS[niche][e.choix.produit ?? 0],
   };
-  const cle = cleTextes(base.nomBoutique, base.produit.id, base.niche);
+  const cle = cleTextes(base.nomBoutique, base.produit.id === "perso" ? `perso:${base.produit.nom}` : base.produit.id, base.niche);
   return e.textes && e.textes.cle === cle ? { ...base, textes: e.textes } : base;
 }
 

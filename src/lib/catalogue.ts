@@ -4,7 +4,7 @@
 // lien, prix d'achat, ventes et note relevés le 30/11/2026. Liste à tenir à jour selon la saison.
 
 import {
-  Backpack, Dumbbell, Flame, Flower2, Gem, GlassWater, Glasses, Headphones, Lamp, Lightbulb,
+  Backpack, Package, Dumbbell, Flame, Flower2, Gem, GlassWater, Glasses, Headphones, Lamp, Lightbulb,
   Shirt, Smartphone, Sparkles, Droplet, Watch, type LucideIcon,
 } from "lucide-react";
 import { UNIVERS } from "./questions";
@@ -181,7 +181,9 @@ export function personnaliser(s: Style, couleur?: number, police?: number): Styl
 
 export type IdProduit =
   | "sweat" | "lunettes" | "montre" | "gourde" | "elastiques" | "sacSport" | "lampe" | "bougie"
-  | "vase" | "jade" | "miroir" | "brosse" | "support" | "ecouteurs" | "lampeBureau";
+  | "vase" | "jade" | "miroir" | "brosse" | "support" | "ecouteurs" | "lampeBureau"
+  /** Le produit que le visiteur a collé lui-même (capture, lien, description). */
+  | "perso";
 
 /** Vraies photos (public/produits/{id}/{vue}.jpg), générées avec kie.ai le 30/11/2026 à partir des photos du fournisseur.
  *  Une vue absente retombe sur « clair ». */
@@ -203,16 +205,22 @@ export type Produit = {
   /** Deux points forts courts, affichés en étiquettes (écran 14). */
   atouts: [string, string];
   /** Le produit chez le fournisseur (relevé sur AliExpress le 30/11/2026, à revérifier avant de commander). */
-  fournisseur: { nom: "AliExpress"; id: string; achat: string; ventes: string; note: string };
+  fournisseur: { nom: string; id: string; achat: string; ventes: string; note: string; lien?: string | null };
+  /** Photo propre (produit collé par le visiteur), à la place des photos du catalogue. */
+  photo?: string | null;
+  /** Fiche propre (produit collé par le visiteur). */
+  fiche?: Fiche;
 };
 
 /** Lien du produit chez le fournisseur. */
-export const lienFournisseur = (p: Produit) => `https://fr.aliexpress.com/item/${p.fournisseur.id}.html`;
+export const lienFournisseur = (p: Produit) => p.fournisseur.lien ?? (p.fournisseur.id ? `https://fr.aliexpress.com/item/${p.fournisseur.id}.html` : null);
 
 /** Ce qu'il garde par vente : prix conseillé moins prix d'achat (hors livraison, frais et pub). Un fait, pas une promesse. */
 export function ecart(p: Produit): string {
   const n = (x: string) => Number(x.replace(/[^\d,]/g, "").replace(",", "."));
-  return `${(n(p.prix) - n(p.fournisseur.achat)).toFixed(2).replace(".", ",")} €`;
+  const achat = n(p.fournisseur.achat);
+  if (!achat) return "à calculer";
+  return `${(n(p.prix) - achat).toFixed(2).replace(".", ",")} €`;
 }
 
 const F = (id: string, achat: string, ventes: string, note: string) => ({ nom: "AliExpress" as const, id, achat, ventes, note });
@@ -234,7 +242,7 @@ const P = {
   support: { id: "support", nom: "Support téléphone et tablette", prix: "16,90 €", pourquoi: "Petit prix, utile à tout le monde, au bureau comme en cuisine.", icone: Smartphone, teinte: "#B9C2D6", atouts: ["Petit prix", "Utile à tous"], fournisseur: F("1005006863769701", "4,59 €", "10 000", "4,9") },
   ecouteurs: { id: "ecouteurs", nom: "Écouteurs sans fil gaming", prix: "24,90 €", pourquoi: "Un boîtier au look gaming qui accroche l’œil, à petit prix.", icone: Headphones, teinte: "#C2B5FF", atouts: ["Look gaming", "Idée cadeau"], fournisseur: F("1005007228440475", "4,59 €", "40 000", "4,5") },
   lampeBureau: { id: "lampeBureau", nom: "Lampe de bureau pliable", prix: "24,90 €", pourquoi: "Utile pour étudier et travailler, elle se plie dans un tiroir.", icone: Lightbulb, teinte: "#FFE59A", atouts: ["Utile pour étudier", "Pliable"], fournisseur: F("1005010487345574", "7,59 €", "10 000", "4,9") },
-} satisfies Record<IdProduit, Produit>;
+} satisfies Record<Exclude<IdProduit, "perso">, Produit>;
 
 /** Tous les produits de la sélection (écran 14 : la recherche les passe en revue). */
 export const TOUS_LES_PRODUITS: Produit[] = Object.values(P);
@@ -298,6 +306,7 @@ const NOIR = "#1E1E24";
 const BLANC = "#F4F2EE";
 
 export const FICHES: Record<IdProduit, Fiche> = {
+  perso: { benefices: ["Simple à utiliser", "Pratique au quotidien", "Joli à offrir"], option: { label: "Modèle", valeurs: [{ nom: "Standard" }] }, description: "Le produit que tu as choisi." },
   sweat: {
     benefices: ["Coton doux et épais", "Coupe ample, unisexe", "Ton logo imprimé dessus"],
     option: { label: "Couleur", valeurs: [{ nom: "Noir", teinte: NOIR }, { nom: "Gris", teinte: "#9AA0AA" }, { nom: "Blanc", teinte: BLANC }] },
@@ -398,7 +407,7 @@ export type TextesBoutique = {
   aPropos: string;
 };
 
-export const cleTextes = (nom: string, produit: IdProduit, niche: Niche) => `${nom.trim()}|${produit}|${niche}`;
+export const cleTextes = (nom: string, produit: string, niche: Niche) => `${nom.trim()}|${produit}|${niche}`;
 
 // ---- Modèles de boutique (écran 12, et galerie « Thème » après le paiement) ----
 // Un modèle = une mise en page (style + bandeau d'accueil + en-tête) + une couleur + une police.
@@ -442,3 +451,39 @@ export const themeDe = (modele: number | undefined): Theme | undefined => (model
 
 /** Le produit d'exemple d'un modèle. */
 export const produitDe = (id: IdProduit): Produit => TOUS_LES_PRODUITS.find((p) => p.id === id)!;
+
+// ---- Produit collé par le visiteur (accueil → /api/analyse) ----
+
+const euros = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
+
+/** La fiche d'un produit : la sienne s'il l'a collé, sinon celle du catalogue. */
+export const ficheDe = (p: Produit): Fiche => p.fiche ?? FICHES[p.id];
+
+/** Prix de vente conseillé : environ 2,8 fois le prix d'achat, arrondi à ,90 (une recommandation, il le règle sur Shopify). */
+export function prixConseille(achat: number | null): string {
+  if (!achat) return "24,90 €";
+  return euros(Math.max(14.9, Math.ceil(achat * 2.8) - 0.1));
+}
+
+/** Transforme le produit lu (capture, lien) en produit de sa boutique. */
+export function produitPerso(lu: {
+  nom: string; description: string; benefices: [string, string, string];
+  option: { label: string; valeurs: string[] } | null; prixAchat: number | null; lien: string | null; photo: string | null;
+}): Produit {
+  return {
+    id: "perso",
+    nom: lu.nom,
+    prix: prixConseille(lu.prixAchat),
+    pourquoi: lu.description,
+    icone: Package,
+    teinte: "#E8E2D6",
+    atouts: [lu.benefices[0], lu.benefices[1]],
+    fournisseur: { nom: "Ton fournisseur", id: "", achat: lu.prixAchat ? euros(lu.prixAchat) : "à vérifier", ventes: "", note: "", lien: lu.lien },
+    photo: lu.photo,
+    fiche: {
+      benefices: lu.benefices,
+      option: lu.option ? { label: lu.option.label, valeurs: lu.option.valeurs.map((nom) => ({ nom })) } : { label: "Modèle", valeurs: [{ nom: "Standard" }] },
+      description: lu.description,
+    },
+  };
+}

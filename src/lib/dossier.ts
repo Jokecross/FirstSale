@@ -22,6 +22,8 @@ export const PARCOURS_EXEMPLE: EtatParcours = {
   accord: true,
   publication: "",
   textes: null,
+  entree: null,
+  analyse: null,
 };
 
 export type Dossier = {
