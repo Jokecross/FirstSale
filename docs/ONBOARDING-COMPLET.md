@@ -284,5 +284,5 @@ Le parcours reste long volontairement. Ses réponses sont reprises pour qu'il se
 - **Révélation** : sous « Voici {boutique}, {prénom} », une phrase tirée de « Pourquoi tu veux te lancer ? » (rien pour « Autre »).
 - **La suite** : titre « Ton plan pour {son objectif à 30 jours} », avec sa voie et ses heures par semaine.
 - **Franchise** : « Tu as prévu : {son budget} » sous le budget pub ; « Ce que tu nous as dit » sous le temps.
-- **Offre** : bloc « {Prénom}, tu nous as dit » (3 au plus) : sa motivation, ses freins, ou « J'ai essayé, sans résultat », chacun avec la réponse de FirstShop. « Ton parcours vers {son objectif} » dans ce qui est inclus.
+- **Offre** : bloc « {Prénom}, tu nous as dit » (3 au plus ; sur mobile sous la garantie pour que les prix restent en haut, sur ordinateur à gauche) : sa motivation, ses freins, ou « J'ai essayé, sans résultat », chacun avec la réponse de FirstShop. « Ton parcours vers {son objectif} » dans ce qui est inclus.
 - Aucune promesse : l'objectif est présenté comme son plan, jamais comme un résultat garanti.

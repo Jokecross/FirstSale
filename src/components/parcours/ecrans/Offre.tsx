@@ -248,7 +248,10 @@ export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
           </div>
         </Apparait>
 
-        <TuNousAsDit echos={echos} prenom={p.prenom} />
+        {/* Ordinateur : à gauche, les prix restent visibles à droite */}
+        <div className="hidden lg:block">
+          <TuNousAsDit echos={echos} prenom={p.prenom} />
+        </div>
 
         <div className="hidden lg:block">
           <Inclus inclus={inclus} />
@@ -378,6 +381,11 @@ export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
             </span>
           </span>
         </Apparait>
+
+        {/* Mobile : ses réponses juste après le prix et la garantie */}
+        <div className="lg:hidden">
+          <TuNousAsDit echos={echos} prenom={p.prenom} />
+        </div>
 
         {/* Budget pub annoncé avant le paiement (parcours publicité) */}
         {p.voie === "pub" && (
