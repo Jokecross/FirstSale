@@ -10,10 +10,13 @@ import { Camera, Check, FileText, Lock, Rocket, Store, type LucideIcon } from "l
 import { ApercuDouble } from "@/components/boutique/ApercuDouble";
 import { ApercuPub } from "@/components/boutique/Pub";
 import { PastilleGarantie } from "@/components/Garantie";
+import { echoRevelation } from "@/lib/echos";
+import type { EtatParcours } from "@/lib/parcours-store";
 import type { Profil } from "@/lib/profil";
 import { COURBE, EnTete } from "../ui";
 
-export function EcranRevelation({ p }: { p: Profil }) {
+export function EcranRevelation({ e, p }: { e: EtatParcours; p: Profil }) {
+  const echo = echoRevelation(e);
   const v = p.visuels;
   const pretes = v ? (["scene", "detail", "vertical"] as const).filter((k) => v.images[k]).length : 0;
   const enCours = !v || Object.values(v.etat).includes("en-cours");
@@ -30,9 +33,12 @@ export function EcranRevelation({ p }: { p: Profil }) {
         <EnTete
           titre={`Voici ${p.nomBoutique}${p.prenom ? `, ${p.prenom}` : ""}`}
           aide={
-            <span className="inline-flex items-center gap-2">
-              <span className="size-2 flex-none rounded-full bg-orange shadow-[0_0_10px_rgba(255,154,77,.9)]" />
-              Ta boutique, à ton nom. Elle n’est pas encore en ligne.
+            <span className="flex flex-col gap-1.5">
+              {echo && <span className="text-white">{echo}</span>}
+              <span className="inline-flex items-center gap-2">
+                <span className="size-2 flex-none rounded-full bg-orange shadow-[0_0_10px_rgba(255,154,77,.9)]" />
+                {echo ? "Elle n’est pas encore en ligne." : "Ta boutique, à ton nom. Elle n’est pas encore en ligne."}
+              </span>
             </span>
           }
         />

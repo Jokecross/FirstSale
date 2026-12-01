@@ -8,6 +8,7 @@
 
 import { motion } from "motion/react";
 import {
+  ArrowRight,
   Check,
   ChevronDown,
   Clapperboard,
@@ -35,6 +36,7 @@ import {
   MENTION_PAIEMENT,
   REPONSE_ARRET,
 } from "@/lib/a-fixer";
+import { echosOffre, objectifDe, type Echo } from "@/lib/echos";
 import { parcours, type EtatParcours } from "@/lib/parcours-store";
 import type { Profil } from "@/lib/profil";
 import { AFixer, COURBE, Encadre, NotePrototype, TITRE } from "../ui";
@@ -102,9 +104,35 @@ function Inclus({
   );
 }
 
+/** Ce qu'il nous a dit pendant le parcours, et ce que FirstShop y répond. */
+function TuNousAsDit({ echos, prenom }: { echos: Echo[]; prenom: string }) {
+  if (!echos.length) return null;
+  return (
+    <Apparait delai={0.08} className="flex flex-col gap-3">
+      <Titre>{prenom ? `${prenom}, tu nous as dit` : "Tu nous as dit"}</Titre>
+      <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+        {echos.map((x) => (
+          <li
+            key={x.dit}
+            className="flex flex-col gap-1.5 rounded-[var(--r-case)] border border-[var(--encadre-trait)] bg-[var(--encadre-fond)] p-3.5"
+          >
+            <span className="text-[15px] leading-snug text-brume">« {x.dit} »</span>
+            <span className="flex items-start gap-2.5 text-[16px] leading-snug font-semibold">
+              <ArrowRight aria-hidden="true" size={17} strokeWidth={2.4} className="mt-[3px] flex-none text-orange" />
+              {x.reponse}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Apparait>
+  );
+}
+
 export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
   const formule = e.choix.formule ?? FORMULE_RECOMMANDEE;
   const [moyen, setMoyen] = useState(0);
+  const echos = echosOffre(e, p);
+  const objectif = objectifDe(e);
 
   const choisi: { icone: LucideIcon; label: string; valeur: string }[] = [
     { icone: Palette, label: "Style", valeur: p.style.nom },
@@ -120,8 +148,8 @@ export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
     },
     {
       icone: Route,
-      titre: "Ton parcours jusqu’à la première vente",
-      detail: "Une étape par jour, guidée",
+      titre: e.choix.objectif === 3 ? "Ton parcours, en apprenant en faisant" : `Ton parcours vers ${objectif}`,
+      detail: `Une étape par jour, guidée, pour tes ${p.heures} par semaine`,
     },
     {
       icone: MessageCircle,
@@ -219,6 +247,8 @@ export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
             ))}
           </div>
         </Apparait>
+
+        <TuNousAsDit echos={echos} prenom={p.prenom} />
 
         <div className="hidden lg:block">
           <Inclus inclus={inclus} />

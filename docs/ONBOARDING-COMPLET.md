@@ -276,3 +276,13 @@ Pour chaque écran : combien arrivent, combien continuent. Les chiffres à suivr
 2. Un essai à petit prix sur quelques jours, contre le paiement direct.
 3. Huit questions contre cinq avant la construction.
 4. La formule mise en avant : 3 mois ou 12 mois.
+
+## Mise à jour du 01/12/2026 (2) : ses réponses reviennent avant le paiement
+
+Le parcours reste long volontairement. Ses réponses sont reprises pour qu'il sente qu'on l'a écouté (`src/lib/echos.ts`) :
+
+- **Révélation** : sous « Voici {boutique}, {prénom} », une phrase tirée de « Pourquoi tu veux te lancer ? » (rien pour « Autre »).
+- **La suite** : titre « Ton plan pour {son objectif à 30 jours} », avec sa voie et ses heures par semaine.
+- **Franchise** : « Tu as prévu : {son budget} » sous le budget pub ; « Ce que tu nous as dit » sous le temps.
+- **Offre** : bloc « {Prénom}, tu nous as dit » (3 au plus) : sa motivation, ses freins, ou « J'ai essayé, sans résultat », chacun avec la réponse de FirstShop. « Ton parcours vers {son objectif} » dans ce qui est inclus.
+- Aucune promesse : l'objectif est présenté comme son plan, jamais comme un résultat garanti.

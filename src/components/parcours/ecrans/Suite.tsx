@@ -18,6 +18,8 @@ import {
 import type { ReactNode } from "react";
 import { PastilleGarantie } from "@/components/Garantie";
 import { BUDGET_PUB } from "@/lib/a-fixer";
+import { budgetDit, objectifDe } from "@/lib/echos";
+import type { EtatParcours } from "@/lib/parcours-store";
 import type { Profil } from "@/lib/profil";
 import { AFixer, COURBE, EnTete } from "../ui";
 
@@ -25,7 +27,8 @@ const DEGRADE_TEXTE =
   "bg-[linear-gradient(90deg,#FFE9CF,#FF9A4D_45%,#FF5FA8)] bg-clip-text text-transparent";
 
 /** Écran 18 : le parcours jour par jour, selon sa voie. */
-export function EcranSuite({ p }: { p: Profil }) {
+export function EcranSuite({ e, p }: { e: EtatParcours; p: Profil }) {
+  const objectif = objectifDe(e);
   const jours: {
     haut: string;
     bas: string;
@@ -58,7 +61,7 @@ export function EcranSuite({ p }: { p: Profil }) {
     {
       haut: "Ensuite",
       bas: "",
-      quoi: "On ajuste jusqu’à ta première vente",
+      quoi: e.choix.objectif === 2 ? "On ajuste avec toi, vente après vente" : "On ajuste avec toi jusqu’à ta première vente",
       icone: Trophy,
     },
   ];
@@ -66,12 +69,9 @@ export function EcranSuite({ p }: { p: Profil }) {
   return (
     <>
       <EnTete
-        titre="Ce qui se passe après"
-        aide={
-          p.voie === "pub"
-            ? "Ton parcours publicité, jour par jour."
-            : "Ton parcours contenu, jour par jour."
-        }
+        sur="Ce qui se passe après"
+        titre={`Ton plan pour ${objectif}`}
+        aide={`${p.voie === "pub" ? "Par la publicité" : "Par le contenu gratuit"}, jour par jour, avec tes ${p.heures} par semaine.`}
       />
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {jours.map((j, i) => {
@@ -179,7 +179,8 @@ function Tuile({
 }
 
 /** Écran 19 : ce qu'il faut vraiment. La franchise, c'est ce qui donne confiance. */
-export function EcranFranchise({ p }: { p: Profil }) {
+export function EcranFranchise({ e, p }: { e: EtatParcours; p: Profil }) {
+  const prevu = budgetDit(e);
   return (
     <>
       <EnTete titre="On te dit tout avant de commencer." />
@@ -188,7 +189,7 @@ export function EcranFranchise({ p }: { p: Profil }) {
           icone={Clock}
           label="Du temps"
           valeur={`${p.heures.charAt(0).toUpperCase()}${p.heures.slice(1)} / semaine`}
-          texte="C’est suffisant pour ton parcours."
+          texte="Ce que tu nous as dit. C’est suffisant pour ton parcours."
           delai={0.1}
         />
         {p.voie === "pub" ? (
@@ -200,7 +201,7 @@ export function EcranFranchise({ p }: { p: Profil }) {
                 Environ <AFixer>{BUDGET_PUB}</AFixer>
               </>
             }
-            texte="Pour tester ton premier produit, en plus de l’abonnement."
+            texte={`Pour tester ton premier produit, en plus de l’abonnement.${prevu ? ` Tu as prévu : ${prevu.toLowerCase()}.` : ""}`}
             delai={0.18}
           />
         ) : (

@@ -202,11 +202,11 @@ export function Parcours() {
       case "analyse":
         return <EcranAnalyse key={e.entree?.image ? "capture" : "texte"} e={e} />;
       case "revelation":
-        return <EcranRevelation p={p} />;
+        return <EcranRevelation e={e} p={p} />;
       case "suite":
-        return <EcranSuite p={p} />;
+        return <EcranSuite e={e} p={p} />;
       case "franchise":
-        return <EcranFranchise p={p} />;
+        return <EcranFranchise e={e} p={p} />;
       case "offre":
         return <EcranOffre e={e} p={p} />;
       case "creation":
