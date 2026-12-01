@@ -5,10 +5,11 @@
 import { MessageCircle, ShoppingBag, Store, Sun, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Logo } from "@brand/Logo";
 import { espace } from "@/lib/espace-store";
 import { useDossier, useMonte } from "@/lib/dossier";
+import { demarrerSauvegarde, reprendre } from "@/lib/sauvegarde";
 
 const ONGLETS: { href: string; label: string; icone: LucideIcon }[] = [
   { href: "/espace", label: "Aujourd’hui", icone: Sun },
@@ -47,6 +48,12 @@ export function Cadre({ children }: { children: ReactNode }) {
   const chemin = usePathname();
   const monte = useMonte();
   const d = useDossier();
+
+  // Nouvel onglet : on reprend sa boutique sauvegardée (sinon, le profil d'exemple s'affiche).
+  useEffect(() => {
+    demarrerSauvegarde();
+    reprendre();
+  }, []);
 
   return (
     <div className="flex min-h-dvh">

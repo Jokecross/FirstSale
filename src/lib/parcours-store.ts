@@ -2,7 +2,7 @@
 
 // Réponses du parcours, gardées entre les écrans et entre les pages.
 // Copie dans sessionStorage : un rechargement ou un retour arrière ne fait rien perdre.
-// (Supabase viendra plus tard, une fois les écrans validés.)
+// Dès l'écran « compte », copie aussi dans Supabase (lib/sauvegarde.ts) : il retrouve sa boutique s'il ferme la page.
 
 import { useSyncExternalStore } from "react";
 import { FORMULE_RECOMMANDEE } from "./a-fixer";
@@ -67,6 +67,8 @@ const INITIAL: EtatParcours = {
 
 let etat: EtatParcours = INITIAL;
 let charge = false;
+/** Vrai si rien n'était gardé dans cet onglet au chargement de la page : on peut alors reprendre sa boutique sauvegardée. */
+let vide = true;
 const abonnes = new Set<() => void>();
 
 function charger() {
@@ -74,7 +76,10 @@ function charger() {
   charge = true;
   try {
     const brut = window.sessionStorage.getItem(CLE);
-    if (brut) etat = { ...INITIAL, ...JSON.parse(brut) };
+    if (brut) {
+      etat = { ...INITIAL, ...JSON.parse(brut) };
+      vide = false;
+    }
   } catch {
     /* stockage indisponible (navigation privée…) : on garde l'état en mémoire */
   }
@@ -104,7 +109,21 @@ export function useParcours() {
   return useSyncExternalStore(abonner, lire, () => INITIAL);
 }
 
+/** Rien n'était gardé dans cet onglet au chargement de la page. */
+export function sessionVide() {
+  charger();
+  return vide;
+}
+
+/** L'état actuel, hors React (sauvegarde). */
+export const etatActuel = () => lire();
+export { abonner as abonnerParcours };
+
 export const parcours = {
+  /** Reprise d'une boutique sauvegardée (Supabase). */
+  restaurer(suivant: EtatParcours) {
+    ecrire({ ...INITIAL, ...suivant });
+  },
   /** Depuis la page d'accueil : garde le texte et pré-sélectionne la question 1. */
   demarrer(idee: string, image?: string) {
     charger();

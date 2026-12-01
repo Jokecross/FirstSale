@@ -12,6 +12,7 @@ import { AUTOMATIQUES, ETAPES, PHASES, visible } from "@/lib/etapes";
 import { parcours, useParcours, type EtatParcours } from "@/lib/parcours-store";
 import { profil } from "@/lib/profil";
 import { lancerVisuels } from "@/lib/visuels";
+import { demarrerSauvegarde, reprendre, useReprise } from "@/lib/sauvegarde";
 import { QUESTIONS } from "@/lib/questions";
 import { EcranPartage } from "./ecrans/Apres";
 import { EcranIdentite, EcranNom, EcranProduit, EcranStyle } from "./ecrans/Boutique";
@@ -138,6 +139,13 @@ export function Parcours() {
     window.scrollTo({ top: 0 });
   }, [i]);
 
+  // Sauvegarde dans Supabase (à partir de l'écran « compte »), et reprise de sa boutique dans un nouvel onglet.
+  const reprise = useReprise();
+  useEffect(() => {
+    demarrerSauvegarde();
+    reprendre();
+  }, []);
+
   // Dès que son produit est choisi (écran « compte » et après) : on génère ses photos et sa pub en arrière-plan,
   // pour qu'elles soient prêtes à la création de sa boutique. Rien n'est relancé si ses choix n'ont pas changé.
   const generer = monte && i >= ETAPES.findIndex((et) => et.id === "compte") && etape.phase <= 7;
@@ -247,7 +255,12 @@ export function Parcours() {
 
         {/* L'écran courant */}
         <div className="flex flex-1 flex-col">
-          {monte && (
+          {monte && reprise && (
+            <p role="status" className="m-auto text-[17px] text-brume">
+              On retrouve ta boutique…
+            </p>
+          )}
+          {monte && !reprise && (
             <AnimatePresence mode="wait" custom={sens} initial={true}>
               <motion.div
                 key={i}
@@ -266,7 +279,7 @@ export function Parcours() {
 
         {/* Collé en bas de l'écran quand la page déborde (petits téléphones), à sa place sinon.
             Grisé = blanc à 35 % sur la nuit, mais opaque pour rester net au-dessus du contenu. */}
-        {monte && bas && (
+        {monte && !reprise && bas && (
           <div className="sticky bottom-0 z-10 -mb-2 bg-[linear-gradient(to_top,var(--nuit)_60%,transparent)] pt-8 court:pt-4 pb-[max(14px,env(safe-area-inset-bottom))]">
             <button
               type="button"

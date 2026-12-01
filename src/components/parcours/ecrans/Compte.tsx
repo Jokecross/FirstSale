@@ -1,12 +1,16 @@
 "use client";
 
 // Phase 4 — Ton compte : écran 15. Demandé ici, pas avant : à ce stade, l'utilisateur a
-// quelque chose à perdre. Interface seulement : Supabase sera branché après validation.
+// quelque chose à perdre. En passant cet écran, sa boutique est sauvegardée dans Supabase (lib/sauvegarde.ts).
+// Google et Apple : masqués tant que la connexion n'est pas branchée (CONNEXION_SOCIALE).
 
 import { Mail } from "lucide-react";
 import { parcours, type EtatParcours } from "@/lib/parcours-store";
 import type { Profil } from "@/lib/profil";
-import { EnTete, NotePrototype } from "../ui";
+import { EnTete } from "../ui";
+
+/** À passer à vrai quand la connexion Google / Apple sera branchée dans Supabase. */
+const CONNEXION_SOCIALE = false;
 
 export const emailValide = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 
@@ -34,8 +38,10 @@ export function EcranCompte({ e, p, suivant }: { e: EtatParcours; p: Profil; sui
     "flex h-[56px] w-full cursor-pointer items-center justify-center gap-3 rounded-full border text-[16px] font-semibold transition-colors";
   return (
     <>
-      <EnTete titre={`Sauvegarde ${p.nomBoutique}.`} aide="Pour retrouver ta boutique sur tous tes appareils." />
+      <EnTete titre={`Sauvegarde ${p.nomBoutique}.`} aide="Pour la retrouver si tu fermes la page." />
 
+      {CONNEXION_SOCIALE && (
+        <>
       <div className="flex flex-col gap-3">
         <button type="button" onClick={suivant} className={`${bouton} border-white bg-white text-nuit hover:bg-white/90`}>
           <LogoGoogle /> Continuer avec Google
@@ -50,6 +56,9 @@ export function EcranCompte({ e, p, suivant }: { e: EtatParcours; p: Profil; sui
         ou avec ton e-mail
         <span className="h-px flex-1 bg-white/12" />
       </div>
+
+        </>
+      )}
 
       <form
         className="flex flex-col gap-2.5"
@@ -78,7 +87,9 @@ export function EcranCompte({ e, p, suivant }: { e: EtatParcours; p: Profil; sui
         </div>
       </form>
 
-      <NotePrototype>rien n’est encore enregistré, le compte sera branché ensuite.</NotePrototype>
+      <p className="m-0 text-[14px] leading-normal text-brume">
+        Ton e-mail sert à sauvegarder ta boutique et à te la renvoyer. Rien d’autre, pas de spam.
+      </p>
     </>
   );
 }
