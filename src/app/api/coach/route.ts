@@ -11,6 +11,7 @@
 //   serveur, par compte, quand Supabase sera branché.
 
 import Anthropic from "@anthropic-ai/sdk";
+import { tropGros, verifier } from "@/lib/serveur/protection";
 
 // Sonnet 5.5 : deux fois moins cher qu'Opus (2 $ / 10 $ par million de jetons), largement suffisant pour coacher.
 const MODELE = "claude-sonnet-5-5";
@@ -122,6 +123,9 @@ function messageErreur(erreur: unknown): string {
 }
 
 export async function POST(requete: Request) {
+  const refus = verifier(requete, { nom: "coach", parFenetre: 40, fenetreMs: 3_600_000, parJour: 3000 });
+  if (refus) return refus;
+  if (tropGros(requete, 4_400_000)) return new Response("Message trop lourd", { status: 413 });
   let corps: unknown;
   try {
     corps = await requete.json();

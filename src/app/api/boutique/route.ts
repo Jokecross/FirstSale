@@ -6,11 +6,10 @@
 // à refaire côté base avec les comptes). La clé reste côté serveur (.env.local), jamais envoyée au navigateur.
 
 import Anthropic from "@anthropic-ai/sdk";
+import { tropGros, verifier } from "@/lib/serveur/protection";
 import { FICHES, NICHES, STYLES, TOUS_LES_PRODUITS, type IdProduit, type Niche } from "@/lib/catalogue";
 
 const MODELE = "claude-haiku-5-5";
-const LIMITE_PAR_HEURE = 8;
-const appels = new Map<string, number[]>();
 
 const TON: Record<string, string> = {
   epure: "sobre, net et rassurant",
@@ -36,14 +35,6 @@ Règles :
 - N'utilise QUE les faits donnés sur le produit. N'invente jamais : avis, nombre de ventes, délais de livraison, prix, promotion, stock limité, label, certification, origine (« fabriqué en France »…), matériau non cité, effet sur la santé ou la peau.
 - Pas d'émoji, pas de majuscules partout, pas de point d'exclamation en série.`;
 
-function limiter(ip: string) {
-  const maintenant = Date.now();
-  const recents = (appels.get(ip) ?? []).filter((t) => maintenant - t < 3_600_000);
-  if (recents.length >= LIMITE_PAR_HEURE) return false;
-  appels.set(ip, [...recents, maintenant]);
-  return true;
-}
-
 type Entree = { nom: string; niche: Niche; produit: IdProduit; style: string };
 
 function valider(corps: unknown): Entree | null {
@@ -58,6 +49,9 @@ function valider(corps: unknown): Entree | null {
 }
 
 export async function POST(requete: Request) {
+  const refus = verifier(requete, { nom: "boutique", parFenetre: 8, fenetreMs: 3_600_000, parJour: 5000 });
+  if (refus) return refus;
+  if (tropGros(requete, 4_000)) return new Response("Requête trop lourde", { status: 413 });
   let corps: unknown;
   try {
     corps = await requete.json();
@@ -68,8 +62,6 @@ export async function POST(requete: Request) {
   if (!e) return new Response("Requête invalide", { status: 400 });
   if (!process.env.ANTHROPIC_API_KEY) return new Response("Indisponible", { status: 503 });
 
-  const ip = requete.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (!limiter(ip)) return new Response("Trop de boutiques créées pour l'instant, réessaie dans une heure.", { status: 429 });
 
   const produit = TOUS_LES_PRODUITS.find((p) => p.id === e.produit)!;
   const fiche = FICHES[e.produit];
