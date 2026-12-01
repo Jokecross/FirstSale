@@ -25,6 +25,7 @@ export const PARCOURS_EXEMPLE: EtatParcours = {
   entree: null,
   analyse: null,
   photoStudio: "",
+  visuels: null,
 };
 
 export type Dossier = {

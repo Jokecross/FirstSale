@@ -1,15 +1,15 @@
-// Protection des routes qui coûtent de l'argent (/api/coach, /api/boutique).
+// Protection des routes qui coûtent de l'argent (/api/coach, /api/boutique, /api/analyse, /api/photo, /api/visuel).
 //
 // 1. Même origine : on refuse les appels qui ne viennent pas de notre site (un autre site ne peut pas
 //    utiliser notre clé à travers le navigateur de ses visiteurs).
 // 2. Limite par adresse IP et par fenêtre de temps.
-// 3. Plafond global par instance et par jour : même si quelqu'un contourne la limite par IP, la dépense reste bornée.
+// 3. Plafond par route, par instance et par jour : même si quelqu'un contourne la limite par IP, la dépense reste bornée.
 //
 // Prototype : les compteurs sont en mémoire, donc par instance du serveur. À remplacer par un compteur partagé
 // (base de données) avec les comptes. Le vrai filet de sécurité reste le plafond de dépense sur console.anthropic.com.
 
 const compteurs = new Map<string, number[]>();
-const jour = { date: "", n: 0 };
+const jour = { date: "", n: new Map<string, number>() };
 
 export function adresseIp(requete: Request) {
   return requete.headers.get("x-real-ip") || requete.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "inconnue";
@@ -39,17 +39,18 @@ export function verifier(
   const aujourdhui = new Date().toISOString().slice(0, 10);
   if (jour.date !== aujourdhui) {
     jour.date = aujourdhui;
-    jour.n = 0;
+    jour.n.clear();
     compteurs.clear();
   }
-  if (jour.n >= regle.parJour) return new Response("Service saturé, réessaie plus tard.", { status: 429 });
+  // Plafond par route : une route très demandée ne bloque pas les autres.
+  if ((jour.n.get(regle.nom) ?? 0) >= regle.parJour) return new Response("Service saturé, réessaie plus tard.", { status: 429 });
 
   const cle = `${regle.nom}:${adresseIp(requete)}`;
   const maintenant = Date.now();
   const recents = (compteurs.get(cle) ?? []).filter((t) => maintenant - t < regle.fenetreMs);
   if (recents.length >= regle.parFenetre) return new Response("Trop de demandes, réessaie un peu plus tard.", { status: 429 });
   compteurs.set(cle, [...recents, maintenant]);
-  jour.n++;
+  jour.n.set(regle.nom, (jour.n.get(regle.nom) ?? 0) + 1);
   return null;
 }
 

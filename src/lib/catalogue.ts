@@ -237,6 +237,8 @@ export type Produit = {
   fournisseur: { nom: string; id: string; achat: string; ventes: string; note: string; lien?: string | null };
   /** Photo propre (produit collé par le visiteur), à la place des photos du catalogue. */
   photo?: string | null;
+  /** Photos générées pour SA boutique (mise en scène, gros plan), prioritaires sur les autres pour ces vues. */
+  photos?: Partial<Record<VuePhoto, string>>;
   /** Fiche propre (produit collé par le visiteur). */
   fiche?: Fiche;
 };
@@ -481,6 +483,10 @@ export type TextesBoutique = {
   benefices: [string, string, string];
   faq: { q: string; r: string }[];
   aPropos: string;
+  /** Sa première pub (parcours avec budget) : titre posé sur le visuel, texte de l'annonce, bouton. */
+  pub?: { titre: string; texte: string; bouton: string };
+  /** Sa première vidéo (parcours sans budget) : l'accroche des 2 premières secondes et 3 plans à filmer. */
+  video?: { accroche: string; plans: [string, string, string] };
 };
 
 export const cleTextes = (nom: string, produit: string, niche: Niche) => `${nom.trim()}|${produit}|${niche}`;

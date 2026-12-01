@@ -185,6 +185,7 @@ function Photo({
       photo={photo}
       tailles={tailles}
       src={p.photo}
+      generees={p.photos}
       className={className}
       style={{ borderRadius: s.rayonCarte, ...style }}
     />
@@ -505,7 +506,7 @@ function Accueil({ s, niche, p }: { s: Style; niche: Niche; p: Produit }) {
             <TexteAccueil s={s} niche={niche} centre={false} />
           </div>
           <div className="relative">
-            <VisuelProduit id={p.id} teinte={p.teinte} src={p.photo} fond="aucun" photo="scene" className="aspect-[5/4] @xl:aspect-[6/5]" />
+            <VisuelProduit id={p.id} teinte={p.teinte} src={p.photo} generees={p.photos} fond="aucun" photo="scene" className="aspect-[5/4] @xl:aspect-[6/5]" />
             {s.id === "colore" && (
               <span
                 className="absolute flex items-center justify-center text-center"
@@ -522,7 +523,7 @@ function Accueil({ s, niche, p }: { s: Style; niche: Niche; p: Produit }) {
   if (s.accueil === "plein") {
     return (
       <div className="relative">
-        <VisuelProduit id={p.id} teinte={p.teinte} src={p.photo} fond={s.visuel} photo="scene" className="aspect-[4/5] @xl:aspect-[21/9]" />
+        <VisuelProduit id={p.id} teinte={p.teinte} src={p.photo} generees={p.photos} fond={s.visuel} photo="scene" className="aspect-[4/5] @xl:aspect-[21/9]" />
         <div
           className="absolute inset-0 flex items-end justify-center"
           style={{ background: "linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 45%, transparent 70%)", padding: "2em 1.4em" }}

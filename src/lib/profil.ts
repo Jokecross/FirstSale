@@ -1,7 +1,7 @@
 // Ce qu'on déduit des réponses, pour personnaliser les écrans suivants.
 
 import { NOMS, PRODUITS, STYLES, THEMES, cleTextes, nicheDe, personnaliser, produitPerso, type Niche, type Produit, type TextesBoutique } from "./catalogue";
-import type { EtatParcours } from "./parcours-store";
+import type { EtatParcours, Visuels } from "./parcours-store";
 import { QUESTIONS, UNIVERS } from "./questions";
 
 export type Profil = {
@@ -18,7 +18,13 @@ export type Profil = {
   produit: Produit;
   /** Textes écrits pour sa boutique, s'ils correspondent encore à ses choix. */
   textes?: TextesBoutique;
+  /** Visuels générés pour sa boutique (photos, pub), s'ils correspondent encore à ses choix. */
+  visuels?: Visuels;
 };
+
+/** Ce dont dépendent les visuels de sa boutique : son produit, son style et sa couleur. */
+export const cleVisuels = (p: Pick<Profil, "produit" | "style">) =>
+  `${p.produit.id === "perso" ? `perso:${p.produit.nom}` : p.produit.id}|${p.style.id}|${p.style.accent}`;
 
 const minuscule = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -49,7 +55,12 @@ export function profil(e: EtatParcours): Profil {
     produit: e.choix.monProduit === 1 && e.analyse?.produit ? produitPerso(e.analyse.produit) : PRODUITS[niche][e.choix.produit ?? 0],
   };
   const cle = cleTextes(base.nomBoutique, base.produit.id === "perso" ? `perso:${base.produit.nom}` : base.produit.id, base.niche);
-  return e.textes && e.textes.cle === cle ? { ...base, textes: e.textes } : base;
+  const avecTextes = e.textes && e.textes.cle === cle ? { ...base, textes: e.textes } : base;
+  const v = e.visuels;
+  if (!v || v.cle !== cleVisuels(base)) return avecTextes;
+  // Ses photos générées prennent la place des photos du catalogue (mise en scène, gros plan).
+  const photos = { ...(v.images.scene ? { scene: v.images.scene } : {}), ...(v.images.detail ? { detail: v.images.detail } : {}) };
+  return { ...avecTextes, visuels: v, produit: { ...base.produit, photos } };
 }
 
 /** Écran 10 : « Ce que tu as déjà », trois lignes tirées de ses réponses. */

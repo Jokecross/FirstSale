@@ -4,6 +4,21 @@ Ce document remplace la section « Après la question 5 » de `PARCOURS.md`. Les
 
 Les éléments entre crochets, comme [PRIX], sont à fixer par le fondateur. Ne les invente pas.
 
+## Mise à jour du 01/12/2026 : ses visuels et sa première pub avant le paiement (demandée par Martin)
+
+- Dès l'écran « compte » (son produit, son style et sa couleur sont choisis), FirstShop génère **pour lui** 3 visuels à partir de la photo studio de son produit (kie.ai, Nano Banana Edit, environ 0,06 $ par boutique) :
+  - son produit **mis en scène** dans l'ambiance de sa boutique ;
+  - un **gros plan** ;
+  - une image **au format story** (9:16).
+  En même temps, les textes de la boutique incluent **le texte de sa première pub** (titre, texte, bouton) et **le script de sa première vidéo** (accroche et 3 plans).
+- **Écran 16, « FirstShop crée ta boutique »** : 6 étapes réelles (mise en page, nom et couleurs, textes, fiche produit, **photos produit**, **première pub** ou **première vidéo**). Les 3 visuels apparaissent au fur et à mesure. L'écran attend la fin, 40 s au plus. Mesuré : environ 20 s du compte à la révélation.
+- **Écran 17** : la boutique avec **ses** photos (mise en scène et gros plan dans la fiche produit), puis « Ta première pub est prête » ou « Ta première vidéo est prête ».
+  - Avec budget : la story est visible en entier ; la publication du fil est floutée et cadenassée.
+  - Sans budget : la miniature est visible avec l'accroche ; dans le script, le plan 1 est visible et les plans 2 et 3 sont cadenassés.
+  - Le texte cadenassé n'est pas dans la page.
+- **Après le paiement, « Ma boutique »** : la pub ou la vidéo est débloquée, avec « Copier le texte » et le téléchargement de chaque visuel.
+- Le texte de la pub est posé en HTML sur l'image, jamais écrit par l'IA dans l'image. Aucune promesse de résultat, aucun avis, aucune réduction.
+
 ## Mise à jour du 30/11/2026 (validée par Martin)
 
 Le parcours doit donner tellement de valeur avant le prix que l'utilisateur veut aller plus loin : c'est déjà **sa** boutique, il voit ce qui manque, il veut la voir vivre. Sans fausse pression (pas de compte à rebours, pas de faux stock).

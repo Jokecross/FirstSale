@@ -23,6 +23,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ApercuBoutique } from "@/components/boutique/ApercuBoutique";
 import { ApercuDouble } from "@/components/boutique/ApercuDouble";
+import { ApercuPub, OutilsPub } from "@/components/boutique/Pub";
 import { Telephone } from "@/components/boutique/Cadres";
 import { PastilleGarantie } from "@/components/Garantie";
 import { COULEURS, ficheDe, POLICES, THEMES, slug, styleDuTheme, themeDe } from "@/lib/catalogue";
@@ -73,7 +74,8 @@ function lignesDe(p: Profil, e: EtatParcours): Ligne[] {
     ),
     c(2, `produit.benefices = ["${f.benefices[0]}", …]`),
     n(3, "Photos de ton produit"),
-    c(3, `photos.generer(["studio", "mise-en-scene", "gros-plan"])`),
+    c(3, `photos.installer(["studio", "mise-en-scene", "gros-plan"])`),
+    c(3, `pub.installer(["${p.voie === "pub" ? "story" : "miniature"}", "${p.voie === "pub" ? "publication" : "script"}"])`),
     n(4, "Textes et pages"),
     c(4, `textes.ecrire(["description", "faq", "livraison", "retours"])`),
     c(4, `pages.creer(["CGV", "Mentions légales", "Confidentialité"])`),
@@ -88,7 +90,7 @@ const ETAPES_GENERATION = [
   "Thème",
   "Nom, couleurs et police",
   "Fiche produit",
-  "Photos du produit",
+  "Photos et première pub",
   "Textes et pages",
   "Paiement et livraison",
 ];
@@ -725,6 +727,20 @@ export function EcranMaBoutique({
           }
         />
       </div>
+      {/* Sa première pub (ou vidéo), débloquée : visuels et textes à récupérer */}
+      <section className="flex flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-[980px]">
+        <div className="flex flex-col gap-1.5">
+          <p className="m-0 text-sm font-semibold tracking-[0.04em] text-orange">Débloqué</p>
+          <h2 className="m-0 text-[22px] leading-tight font-bold text-white">{p.voie === "pub" ? "Ta première pub" : "Ta première vidéo"}</h2>
+          <p className="m-0 text-[15px] text-brume">
+            {p.voie === "pub"
+              ? "Télécharge tes visuels et copie ton texte : on règle ta campagne ensemble au jour 1."
+              : "Télécharge ta miniature et copie ton script : tu la filmes au jour 1."}
+          </p>
+        </div>
+        <ApercuPub p={p} verrou={false} />
+        <OutilsPub p={p} />
+      </section>
       {/* Téléphone : le bouton « Publier » en bas de l'écran, comme les autres boutons du parcours */}
       <div className="sticky bottom-0 z-10 -mb-2 bg-[linear-gradient(to_top,var(--nuit)_60%,transparent)] pt-8 pb-[max(14px,env(safe-area-inset-bottom))] lg:hidden">
         <button

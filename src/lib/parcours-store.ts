@@ -34,6 +34,17 @@ export type EtatParcours = {
   analyse: Analyse | null;
   /** Photo studio du produit collé : en cours, prête ou échouée (on garde alors la photo d'origine). */
   photoStudio: "" | "en-cours" | "ok" | "echec";
+  /** Visuels de SA boutique (mise en scène, gros plan, format story), générés avant le paiement (lib/visuels.ts). */
+  visuels: Visuels | null;
+};
+
+export type SorteVisuel = "scene" | "detail" | "vertical";
+export type EtatVisuel = "en-cours" | "ok" | "echec";
+export type Visuels = {
+  /** Produit + style + couleur : s'il change, on les refait. */
+  cle: string;
+  images: Partial<Record<SorteVisuel, string>>;
+  etat: Record<SorteVisuel, EtatVisuel>;
 };
 
 const CLE = "firstsale:parcours:v2";
@@ -51,6 +62,7 @@ const INITIAL: EtatParcours = {
   entree: null,
   analyse: null,
   photoStudio: "",
+  visuels: null,
 };
 
 let etat: EtatParcours = INITIAL;
@@ -119,6 +131,17 @@ export const parcours = {
     const e = lire();
     if (!e.analyse?.produit) return;
     ecrire({ ...e, photoStudio: "ok", analyse: { ...e.analyse, produit: { ...e.analyse.produit, photo } } });
+  },
+  /** Début de la génération des visuels de sa boutique (remplace ceux d'un autre produit ou d'un autre style). */
+  debutVisuels(cle: string) {
+    ecrire({ ...lire(), visuels: { cle, images: {}, etat: { scene: "en-cours", detail: "en-cours", vertical: "en-cours" } } });
+  },
+  /** Un visuel est prêt (ou a échoué : null). Ignoré si ses choix ont changé entre-temps. */
+  ajouterVisuel(cle: string, sorte: SorteVisuel, image: string | null) {
+    const e = lire();
+    if (e.visuels?.cle !== cle) return;
+    const images = image ? { ...e.visuels.images, [sorte]: image } : e.visuels.images;
+    ecrire({ ...e, visuels: { cle, images, etat: { ...e.visuels.etat, [sorte]: image ? "ok" : "echec" } } });
   },
   choisir(id: string, option: number) {
     const e = lire();

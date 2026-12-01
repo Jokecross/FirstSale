@@ -11,6 +11,7 @@ import { FORMULES, FORMULE_RECOMMANDEE } from "@/lib/a-fixer";
 import { AUTOMATIQUES, ETAPES, PHASES, visible } from "@/lib/etapes";
 import { parcours, useParcours, type EtatParcours } from "@/lib/parcours-store";
 import { profil } from "@/lib/profil";
+import { lancerVisuels } from "@/lib/visuels";
 import { QUESTIONS } from "@/lib/questions";
 import { EcranPartage } from "./ecrans/Apres";
 import { EcranIdentite, EcranNom, EcranProduit, EcranStyle } from "./ecrans/Boutique";
@@ -136,6 +137,13 @@ export function Parcours() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [i]);
+
+  // Dès que son produit est choisi (écran « compte » et après) : on génère ses photos et sa pub en arrière-plan,
+  // pour qu'elles soient prêtes à la création de sa boutique. Rien n'est relancé si ses choix n'ont pas changé.
+  const generer = monte && i >= ETAPES.findIndex((et) => et.id === "compte") && etape.phase <= 7;
+  useEffect(() => {
+    if (generer) lancerVisuels(p, e);
+  });
 
   // Écran qui ne le concerne pas (ex. l'analyse s'il n'a rien collé) : on passe au suivant.
   useEffect(() => {

@@ -1,22 +1,27 @@
 "use client";
 
 // Phase 5 — La révélation : écran 17. Sa boutique, à son nom, sur téléphone et sur ordinateur.
-// Dessous, ce qu'on génère dès qu'il la met en ligne : il voit ce qui est déjà là, et ce qui l'attend.
+// Dessous, SA première pub (ou sa première vidéo), déjà générée avec ses photos, en partie verrouillée.
+// Puis ce qu'on fait dès qu'il la met en ligne : il voit ce qui est déjà là, et ce qui l'attend.
 // (La vraie génération se fait après le paiement : écran « generation », Generation.tsx.)
 
 import { motion } from "motion/react";
-import { Camera, FileText, Lock, Rocket, Store, type LucideIcon } from "lucide-react";
+import { Camera, Check, FileText, Lock, Rocket, Store, type LucideIcon } from "lucide-react";
 import { ApercuDouble } from "@/components/boutique/ApercuDouble";
+import { ApercuPub } from "@/components/boutique/Pub";
 import { PastilleGarantie } from "@/components/Garantie";
 import type { Profil } from "@/lib/profil";
 import { COURBE, EnTete } from "../ui";
 
 export function EcranRevelation({ p }: { p: Profil }) {
+  const v = p.visuels;
+  const pretes = v ? (["scene", "detail", "vertical"] as const).filter((k) => v.images[k]).length : 0;
+  const enCours = !v || Object.values(v.etat).includes("en-cours");
   const ensuite: { icone: LucideIcon; titre: string; detail: string }[] = [
-    { icone: Camera, titre: `Les photos de ton produit`, detail: "Fond studio, mise en scène, gros plans" },
-    { icone: FileText, titre: "Tes textes de vente", detail: "Fiche produit, questions, livraison, retours" },
+    { icone: Camera, titre: "Tes visuels en entier", detail: p.voie === "pub" ? "Ta pub en story et en publication, à télécharger" : "Ta miniature et ton script complet, à télécharger" },
+    { icone: FileText, titre: "Tes pages obligatoires", detail: "Livraison, retours, CGV, mentions légales" },
     { icone: Store, titre: "Ta boutique sur Shopify", detail: "Prête à encaisser tes premières commandes" },
-    { icone: Rocket, titre: "Ton étape du jour 1", detail: p.voie === "pub" ? "Ta première campagne se prépare" : "Ton premier script vidéo" },
+    { icone: Rocket, titre: "Ton étape du jour 1", detail: p.voie === "pub" ? "Ta première campagne, réglée pas à pas" : "Quoi filmer, quand publier" },
   ];
 
   return (
@@ -52,14 +57,45 @@ export function EcranRevelation({ p }: { p: Profil }) {
         </motion.div>
       </div>
 
+      {/* Sa première pub (ou vidéo), générée pour lui */}
+      <motion.section
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: COURBE, delay: 0.8 }}
+        className="flex flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-[980px]"
+      >
+        <div className="flex flex-col gap-1.5">
+          <p className="m-0 text-sm font-semibold tracking-[0.04em] text-orange">Déjà créé pour toi</p>
+          <h2 className="m-0 text-[22px] leading-tight font-bold text-white">
+            {p.voie === "pub" ? "Ta première pub" : "Ta première vidéo"}
+            {enCours ? " se termine" : " est prête"}
+          </h2>
+          <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-brume">
+            {pretes > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Check aria-hidden="true" size={15} strokeWidth={2.6} className="text-white" />
+                {pretes} visuel{pretes > 1 ? "s" : ""} de ton produit, fait{pretes > 1 ? "s" : ""} pour ta boutique
+              </span>
+            )}
+            {p.textes?.pub || p.textes?.video ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Check aria-hidden="true" size={15} strokeWidth={2.6} className="text-white" />
+                {p.voie === "pub" ? "Le texte de ta pub" : "Ton script"}, écrit pour ton produit
+              </span>
+            ) : null}
+          </p>
+        </div>
+        <ApercuPub p={p} verrou />
+      </motion.section>
+
       {/* Ce qui arrive dès la mise en ligne : visible, mais pas encore fait */}
       <motion.section
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: COURBE, delay: 1 }}
+        transition={{ duration: 0.6, ease: COURBE, delay: 1.1 }}
         className="flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-[980px]"
       >
-        <p className="m-0 text-sm font-semibold tracking-[0.04em] text-orange">Dès que tu la mets en ligne, on génère</p>
+        <p className="m-0 text-sm font-semibold tracking-[0.04em] text-orange">Dès que tu la mets en ligne</p>
         <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2 lg:grid-cols-4">
           {ensuite.map(({ icone: Icone, titre, detail }) => (
             <li key={titre} className="relative flex items-start gap-3 rounded-[var(--r-case)] border border-dashed border-white/20 bg-white/[.03] p-3.5 lg:flex-col">

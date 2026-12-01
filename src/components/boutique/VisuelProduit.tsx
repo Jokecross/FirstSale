@@ -22,8 +22,10 @@ type Props = {
   photo?: VuePhoto;
   /** Largeur d'affichage, pour charger la bonne taille d'image. */
   tailles?: string;
-  /** Photo fournie (produit collé par le visiteur) : prioritaire sur tout le reste. */
+  /** Photo fournie (produit collé par le visiteur) : prioritaire sur les photos du catalogue. */
   src?: string | null;
+  /** Photos générées pour SA boutique (mise en scène, gros plan) : prioritaires pour leur vue. */
+  generees?: Partial<Record<VuePhoto, string>>;
 };
 
 function vueDe(fond: Fond, zoom: number): VuePhoto {
@@ -40,8 +42,17 @@ function fondDe(fond: Fond, teinte: string): string | undefined {
   return `radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, ${teinte} 38%, white) 0%, color-mix(in srgb, ${teinte} 70%, white) 55%, ${teinte} 100%)`;
 }
 
-export function VisuelProduit({ id, teinte, fond = "studio", className = "", style, zoom = 1, origine = "50% 50%", photo, tailles = "(min-width: 1024px) 40vw, 80vw", src }: Props) {
+export function VisuelProduit({ id, teinte, fond = "studio", className = "", style, zoom = 1, origine = "50% 50%", photo, tailles = "(min-width: 1024px) 40vw, 80vw", src, generees }: Props) {
   const brut = useId();
+  const generee = generees?.[photo ?? vueDe(fond, zoom)];
+  if (generee) {
+    return (
+      <div className={`relative overflow-hidden ${className}`} style={{ background: "#EDEAE4", ...style }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- photo générée, en data URL */}
+        <img src={generee} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+      </div>
+    );
+  }
   if (src) {
     return (
       <div className={`relative overflow-hidden ${className}`} style={{ background: "#F2F0EC", ...style }}>

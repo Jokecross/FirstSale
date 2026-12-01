@@ -3,9 +3,12 @@
 // Phase 5 — « FirstShop crée ta boutique » : les textes de SA boutique sont écrits pour lui (route /api/boutique).
 // Le code qui défile, c'est leur vraie écriture, au fil de l'eau : l'attente dure le temps réel de la création.
 // Si la création échoue (réseau, limite), on garde les textes de base de son univers et on continue.
+// Ses visuels (photos et pub, lib/visuels.ts) ont été lancés dès l'écran « compte » : on les attend ici, 40 s au plus,
+// et ils apparaissent au fur et à mesure. S'ils ne sont pas prêts, ils continuent et s'affichent à l'écran suivant.
 
 import { motion } from "motion/react";
 import { Check } from "lucide-react";
+import type { SorteVisuel } from "@/lib/parcours-store";
 import { useEffect, useRef, useState } from "react";
 import { ApercuBoutique } from "@/components/boutique/ApercuBoutique";
 import { Telephone } from "@/components/boutique/Cadres";
@@ -14,7 +17,7 @@ import { parcours } from "@/lib/parcours-store";
 import type { Profil } from "@/lib/profil";
 import { COURBE, EnTete } from "../ui";
 
-const TAILLE_ATTENDUE = 1100; // caractères environ, pour suivre l'avancement
+const TAILLE_ATTENDUE = 1600; // caractères environ, pour suivre l'avancement
 const texte = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 /** Vérifie et nettoie ce qui a été écrit. null si ce n'est pas exploitable. */
@@ -40,6 +43,13 @@ function lire(brut: string, cle: string): TextesBoutique | null {
       faq,
       aPropos: texte(o.aPropos, 260),
     };
+    // Sa première pub et sa première vidéo : gardées seulement si elles sont complètes.
+    const pub = o.pub as Record<string, unknown> | undefined;
+    if (pub && texte(pub.titre, 50) && texte(pub.texte, 180) && texte(pub.bouton, 24))
+      t.pub = { titre: texte(pub.titre, 50), texte: texte(pub.texte, 180), bouton: texte(pub.bouton, 24) };
+    const video = o.video as Record<string, unknown> | undefined;
+    const plans = video && Array.isArray(video.plans) ? video.plans.map((x) => texte(x, 110)).filter(Boolean) : [];
+    if (video && texte(video.accroche, 90) && plans.length >= 3) t.video = { accroche: texte(video.accroche, 90), plans: [plans[0], plans[1], plans[2]] };
     return t.accroche && t.description && benefices.length >= 3 ? t : null;
   } catch {
     return null;
@@ -124,12 +134,10 @@ export function EcranCreation({ p, suivant }: { p: Profil; suivant: () => void }
         const t = lire(accumule, cle);
         parcours.ecrireTextes(t);
         setEtat(t ? "fini" : "repli");
-        window.setTimeout(suivant, t ? 1100 : 1800);
       } catch (e) {
         if ((e as Error).name === "AbortError") return;
         parcours.ecrireTextes(null);
         setEtat("repli");
-        window.setTimeout(suivant, 1800);
       }
     })();
     return () => arret.abort();
@@ -137,21 +145,56 @@ export function EcranCreation({ p, suivant }: { p: Profil; suivant: () => void }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Ses visuels : prêts ou échoués (on n'attend plus), et la limite d'attente.
+  const etatV = p.visuels?.etat;
+  const regle = (k: SorteVisuel) => !!etatV && etatV[k] !== "en-cours";
+  const visuelsFinis = regle("scene") && regle("detail") && regle("vertical");
+  const [tropLong, setTropLong] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setTropLong(true), 40_000);
+    return () => window.clearTimeout(t);
+  }, []);
+  const toutFini = etat !== "ecrit" && (visuelsFinis || tropLong);
+  useEffect(() => {
+    if (!toutFini) return;
+    const t = window.setTimeout(suivant, etat === "fini" ? 1300 : 1900);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toutFini]);
+
   useEffect(() => {
     boite.current?.scrollTo({ top: boite.current.scrollHeight });
-  }, [brut]);
+  }, [brut, etatV]);
 
-  const part = etat === "ecrit" ? Math.min(0.3 * (vus / reglages.length) + 0.7 * (brut.length / TAILLE_ATTENDUE), 0.97) : 1;
-  const revele = part >= 1 ? 4 : part > 0.6 ? 3 : part > 0.3 ? 2 : part > 0.05 ? 1 : 0;
-  const etapes = [`Mise en page ${p.style.nom.toLowerCase()}`, "Nom, couleurs et police", "Tes textes de vente", "Ta fiche produit"];
-  const lignes = [...reglages.slice(0, vus), ...(brut ? brut.replace("#ERREUR", "").split("\n") : [])];
+  const partTextes = etat === "ecrit" ? Math.min(0.3 * (vus / reglages.length) + 0.7 * (brut.length / TAILLE_ATTENDUE), 0.97) : 1;
+  const nbRegles = (["scene", "detail", "vertical"] as const).filter(regle).length;
+  const part = toutFini ? 1 : Math.min(0.62 * partTextes + 0.38 * (nbRegles / 3), 0.98);
+  const revele = partTextes >= 1 ? 4 : partTextes > 0.6 ? 3 : partTextes > 0.3 ? 2 : partTextes > 0.05 ? 1 : 0;
+  const etapes: { t: string; fait: boolean; enCours: boolean }[] = [
+    ...[`Mise en page ${p.style.nom.toLowerCase()}`, "Nom, couleurs et police", "Tes textes de vente", "Ta fiche produit"].map((t, i) => ({
+      t,
+      fait: revele > i,
+      enCours: revele === i && etat === "ecrit",
+    })),
+    { t: "Tes photos produit", fait: regle("scene") && regle("detail"), enCours: !(regle("scene") && regle("detail")) },
+    { t: p.voie === "pub" ? "Ta première pub" : "Ta première vidéo", fait: regle("vertical") && etat !== "ecrit", enCours: !(regle("vertical") && etat !== "ecrit") },
+  ];
+  const NOMS_VISUELS: Record<SorteVisuel, string> = { scene: "miseEnScene", detail: "grosPlan", vertical: p.voie === "pub" ? "pub.story" : "video.miniature" };
+  const lignesVisuels = (["scene", "detail", "vertical"] as const)
+    .filter((k) => etatV?.[k] === "ok")
+    .map((k) => `visuels.${NOMS_VISUELS[k]} = "généré"`);
+  const lignes = [
+    ...reglages.slice(0, vus),
+    ...(brut ? brut.replace("#ERREUR", "").split("\n") : []),
+    ...(lignesVisuels.length ? ["// Tes photos et ta première " + (p.voie === "pub" ? "pub" : "vidéo"), ...lignesVisuels] : []),
+  ];
 
   if (dejaFait) return null;
 
   return (
     <div className="flex flex-col gap-6 pt-[1svh] lg:pt-[3svh]">
       <div className="lg:mx-auto lg:w-full lg:max-w-[1000px]">
-        <EnTete sur={p.nomBoutique} titre={etat === "ecrit" ? "FirstShop crée ta boutique" : "Ta boutique est créée"} />
+        <EnTete sur={p.nomBoutique} titre={toutFini ? "Ta boutique est créée" : "FirstShop crée ta boutique"} />
       </div>
 
       <div className="grid gap-6 lg:mx-auto lg:w-full lg:max-w-[1000px] lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start lg:gap-12">
@@ -173,14 +216,12 @@ export function EcranCreation({ p, suivant }: { p: Profil; suivant: () => void }
                   <Ligne l={l} />
                 </div>
               ))}
-              {etat === "ecrit" && <span className="ml-8 inline-block h-[1.1em] w-[0.55em] translate-y-[3px] animate-pulse bg-orange" />}
+              {!toutFini && <span className="ml-8 inline-block h-[1.1em] w-[0.55em] translate-y-[3px] animate-pulse bg-orange" />}
             </div>
           </div>
 
           <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0" aria-live="polite">
-            {etapes.map((t, i) => {
-              const fait = revele > i;
-              const enCours = revele === i && etat === "ecrit";
+            {etapes.map(({ t, fait, enCours }) => {
               return (
                 <li
                   key={t}
@@ -196,6 +237,31 @@ export function EcranCreation({ p, suivant }: { p: Profil; suivant: () => void }
               );
             })}
           </ul>
+          {/* Ses visuels, au fur et à mesure */}
+          <div className="grid grid-cols-3 gap-2" aria-label="Tes visuels">
+            {(["scene", "detail", "vertical"] as const).map((k) => {
+              const img = p.visuels?.images[k];
+              return (
+                <div key={k} className="relative aspect-square overflow-hidden rounded-xl border border-white/12 bg-white/[.04]">
+                  {img ? (
+                    <motion.img
+                      src={img}
+                      alt={k === "scene" ? "Ton produit mis en scène" : k === "detail" ? "Gros plan de ton produit" : p.voie === "pub" ? "Le visuel de ta pub" : "La miniature de ta vidéo"}
+                      initial={{ opacity: 0, scale: 1.06 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.6, ease: COURBE }}
+                      className="absolute inset-0 size-full object-cover"
+                    />
+                  ) : etatV?.[k] === "echec" ? null : (
+                    <span className="absolute inset-0 animate-pulse bg-gradient-to-br from-white/[.06] via-white/[.12] to-white/[.04]" />
+                  )}
+                  <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/60 px-1.5 py-px text-[12px] font-semibold text-white backdrop-blur">
+                    {k === "scene" ? "Mise en scène" : k === "detail" ? "Gros plan" : p.voie === "pub" ? "Ta pub" : "Ta vidéo"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
           {etat === "repli" && (
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ease: COURBE }} className="m-0 text-[14px] text-brume">
               On a gardé les textes de base de ton univers : tu pourras les réécrire ensuite.
