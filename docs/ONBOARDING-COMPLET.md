@@ -286,3 +286,12 @@ Le parcours reste long volontairement. Ses réponses sont reprises pour qu'il se
 - **Franchise** : « Tu as prévu : {son budget} » sous le budget pub ; « Ce que tu nous as dit » sous le temps.
 - **Offre** : bloc « {Prénom}, tu nous as dit » (3 au plus ; sur mobile sous la garantie pour que les prix restent en haut, sur ordinateur à gauche) : sa motivation, ses freins, ou « J'ai essayé, sans résultat », chacun avec la réponse de FirstShop. « Ton parcours vers {son objectif} » dans ce qui est inclus.
 - Aucune promesse : l'objectif est présenté comme son plan, jamais comme un résultat garanti.
+
+## Mise à jour du 01/12/2026 (3) : sauvegarde Supabase
+
+- Projet Supabase « FirstShop » (`wysnsfxddvfwewzbdnba`, Paris). Schéma : `supabase/migrations/20261201_dossiers.sql`.
+- **Quand** : dès qu'il passe l'écran « compte » avec un e-mail valide, son dossier est créé. Ensuite, chaque changement est envoyé (regroupé toutes les 1,2 s) et chaque visuel une seule fois (`src/lib/sauvegarde.ts`).
+- **Reprise** : s'il revient dans un nouvel onglet (parcours ou espace), « On retrouve ta boutique… » puis il repart à l'écran où il était, avec ses visuels.
+- **Sécurité** : tables fermées (RLS sans règle, aucun droit direct). Accès uniquement par 4 fonctions (`creer_dossier`, `sauver_dossier`, `sauver_visuel`, `lire_dossier`) qui exigent un jeton secret de 64 caractères ; la base n'en garde que l'empreinte SHA-256. Le jeton reste dans le navigateur (localStorage) et ne passe jamais dans une adresse. Route `/api/dossier` : même origine + limites par IP. Clé publique Supabase côté serveur seulement (variables sensibles Vercel).
+- Écran compte : Google et Apple masqués (`CONNEXION_SOCIALE`) tant que la connexion n'est pas branchée ; mention « Ton e-mail sert à sauvegarder ta boutique et à te la renvoyer » (à faire valider par le juriste).
+- Reste : retrouver sa boutique sur un autre appareil (lien par e-mail, page `/reprendre` à faire), e-mail de relance, statut « payée » au paiement.
