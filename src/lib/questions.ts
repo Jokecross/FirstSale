@@ -94,11 +94,12 @@ export const QUESTIONS = {
   revenu: {
     type: "choix",
     titre: "À terme, tu aimerais gagner combien par mois ?",
-    aide: "Juste pour savoir où tu veux aller. On ne promet aucun montant : tout commence par ta première vente.",
+    aide: "Juste pour connaître ton cap. On ne promet aucun montant.",
     colonnes: 1,
     options: [
       { label: "Quelques centaines d’euros", message: "Un vrai coup de pouce : une boutique qui vend régulièrement peut suffire.", icone: PiggyBank },
       { label: "Entre 500 et 1 500 €", message: "Un vrai complément. On construit d’abord une base solide : ta première vente.", icone: Wallet },
+      { label: "Entre 1 500 et 3 000 €", message: "Un vrai revenu, ça se construit étape par étape. On commence par ta première vente.", icone: Coins },
       { label: "Plus de 3 000 €", message: "Ça se construit dans la durée. Première étape : prouver que ton produit se vend.", icone: TrendingUp },
       { label: "Je veux surtout essayer", message: "Parfait pour commencer sans pression, une étape à la fois.", icone: Compass },
     ],

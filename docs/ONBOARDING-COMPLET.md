@@ -69,7 +69,7 @@ Aide : « Choisis un objectif. On construit ton parcours pour l'atteindre. »
 ### 6 bis. À terme, tu aimerais gagner combien par mois ? (ajoutée le 30/11/2026)
 
 Aide : « Juste pour savoir où tu veux aller. On ne promet aucun montant : tout commence par ta première vente. »
-Réponses : quelques centaines d'euros · entre 500 et 1 500 € · plus de 3 000 € · je veux surtout essayer.
+Réponses : quelques centaines d'euros · entre 500 et 1 500 € · entre 1 500 et 3 000 € · plus de 3 000 € · je veux surtout essayer.
 Usage : son cap, rappelé à l'écran 10 (« Ton cap à terme : … On y va une vente à la fois ») et transmis au coach, qui ne doit jamais le promettre ni l'estimer. Aucun écran ne calcule ni n'annonce de revenu.
 
 ### 7. Pourquoi tu veux te lancer ?

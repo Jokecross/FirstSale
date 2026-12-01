@@ -178,7 +178,7 @@ export function EcranDepart({ e, p }: { e: EtatParcours; p: Profil }) {
             </span>
           ))}
         </div>
-        {e.choix.revenu !== undefined && e.choix.revenu < 3 && (
+        {e.choix.revenu !== undefined && e.choix.revenu < QUESTIONS.revenu.options.length - 1 && (
           <p className="relative m-0 mt-4 border-t border-white/10 pt-4 text-[15px] leading-normal text-brume">
             Ton cap à terme : <span className="font-medium text-white">{QUESTIONS.revenu.options[e.choix.revenu].label.toLowerCase()} par mois</span>. On y va une vente à la fois.
           </p>

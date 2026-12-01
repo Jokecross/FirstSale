@@ -151,7 +151,7 @@ export function Case({
       animate={{ scale: choisie ? [0.97, 1.02, 1] : 1 }}
       transition={{ duration: 0.35, ease: COURBE }}
       className={`group relative flex cursor-pointer rounded-[var(--r-case)] border text-left text-[17px] font-medium leading-snug text-white transition-[border-color,background-color,box-shadow] duration-200 ${
-        tuile ? "min-h-[108px] flex-col justify-between gap-3 p-3.5 sm:min-h-[116px] sm:p-4 court:min-h-[88px] court:gap-2 court:p-3" : "min-h-[72px] items-center gap-3.5 px-3.5 py-3 sm:px-4"
+        tuile ? "min-h-[108px] flex-col justify-between gap-3 p-3.5 sm:min-h-[116px] sm:p-4 court:min-h-[88px] court:gap-2 court:p-3" : "min-h-[72px] items-center gap-3.5 px-3.5 py-3 sm:px-4 court:min-h-[56px] court:py-1.5"
       } ${
         choisie
           ? "border-white bg-white/[.10] shadow-[0_8px_30px_-8px_rgba(255,255,255,.18)]"
