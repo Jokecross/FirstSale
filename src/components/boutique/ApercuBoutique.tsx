@@ -1430,7 +1430,7 @@ export function ApercuBoutique({
                 </Morceau>
                 <Morceau n={1} revele={revele}>
                   <Questions s={s} />
-                  {autres.length > 0 && <AussiAime s={s} produits={autres} />}
+                  {autres.length > 0 && <AussiAime s={s} produits={autres.slice(0, 4)} />}
                 </Morceau>
                 <Morceau n={2} revele={revele}>
                   <Nouveautes s={s} />

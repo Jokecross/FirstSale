@@ -182,12 +182,35 @@ export function personnaliser(s: Style, couleur?: number, police?: number): Styl
 export type IdProduit =
   | "sweat" | "lunettes" | "montre" | "gourde" | "elastiques" | "sacSport" | "lampe" | "bougie"
   | "vase" | "jade" | "miroir" | "brosse" | "support" | "ecouteurs" | "lampeBureau"
+  | "bouleCristal" | "diffuseur" | "projecteurEtoiles" | "reveilBois" | "guirlandePhotos" | "chouchous" | "lisseur" | "bandeau" | "pinceaux" | "sacBanane" | "collier" | "porteCartes" | "gants" | "corde" | "roueAbdos" | "massage" | "tapisYoga" | "brassard" | "chargeur" | "anneauLumineux" | "barreEcran" | "souris"
   /** Le produit que le visiteur a collé lui-même (capture, lien, description). */
   | "perso";
 
 /** Vraies photos (public/produits/{id}/{vue}.jpg), générées avec kie.ai le 30/11/2026 à partir des photos du fournisseur.
  *  Une vue absente retombe sur « clair ». */
 export const PHOTOS: Record<string, VuePhoto[]> = {
+  bouleCristal: ["clair", "scene"],
+  diffuseur: ["clair", "scene"],
+  projecteurEtoiles: ["clair", "scene"],
+  reveilBois: ["clair", "scene"],
+  guirlandePhotos: ["clair"],
+  chouchous: ["clair"],
+  lisseur: ["clair", "scene"],
+  bandeau: ["clair"],
+  pinceaux: ["clair"],
+  sacBanane: ["clair", "scene"],
+  collier: ["clair"],
+  porteCartes: ["clair"],
+  gants: ["clair"],
+  corde: ["clair"],
+  roueAbdos: ["clair"],
+  massage: ["clair"],
+  tapisYoga: ["clair", "scene"],
+  brassard: ["clair"],
+  chargeur: ["clair", "scene"],
+  anneauLumineux: ["clair"],
+  barreEcran: ["clair", "scene"],
+  souris: ["clair"],
   lampe: ["clair", "scene"], bougie: ["clair", "scene"], vase: ["clair"], jade: ["clair", "scene"], miroir: ["clair", "scene"],
   brosse: ["clair"], gourde: ["clair", "scene"], elastiques: ["clair"], sacSport: ["clair"], support: ["clair", "scene"],
   ecouteurs: ["clair"], lampeBureau: ["clair"], sweat: ["clair"], lunettes: ["clair"], montre: ["clair"],
@@ -242,18 +265,40 @@ const P = {
   support: { id: "support", nom: "Support téléphone et tablette", prix: "16,90 €", pourquoi: "Petit prix, utile à tout le monde, au bureau comme en cuisine.", icone: Smartphone, teinte: "#B9C2D6", atouts: ["Petit prix", "Utile à tous"], fournisseur: F("1005006863769701", "4,59 €", "10 000", "4,9") },
   ecouteurs: { id: "ecouteurs", nom: "Écouteurs sans fil gaming", prix: "24,90 €", pourquoi: "Un boîtier au look gaming qui accroche l’œil, à petit prix.", icone: Headphones, teinte: "#C2B5FF", atouts: ["Look gaming", "Idée cadeau"], fournisseur: F("1005007228440475", "4,59 €", "40 000", "4,5") },
   lampeBureau: { id: "lampeBureau", nom: "Lampe de bureau pliable", prix: "24,90 €", pourquoi: "Utile pour étudier et travailler, elle se plie dans un tiroir.", icone: Lightbulb, teinte: "#FFE59A", atouts: ["Utile pour étudier", "Pliable"], fournisseur: F("1005010487345574", "7,59 €", "10 000", "4,9") },
+  bouleCristal: { id: "bouleCristal", nom: "Boule de cristal lumineuse", prix: "24,90 €", pourquoi: "Une petite lampe magique en verre : un cadeau qui fait toujours effet.", icone: Lamp, teinte: "#E9DCC4", atouts: ["Idée cadeau", "Très visuel"], fournisseur: F("1005008323008233", "6,99 €", "20 000", "4,6") },
+  diffuseur: { id: "diffuseur", nom: "Diffuseur effet flamme", prix: "34,90 €", pourquoi: "La brume imite une flamme : on comprend tout en une seconde de vidéo.", icone: Flame, teinte: "#F2C9A0", atouts: ["Effet waouh", "Ambiance cosy"], fournisseur: F("1005009848286237", "11,89 €", "1 000", "4,6") },
+  projecteurEtoiles: { id: "projecteurEtoiles", nom: "Projecteur ciel étoilé", prix: "69,90 €", pourquoi: "Il transforme une chambre en ciel étoilé : parfait pour les vidéos.", icone: Sparkles, teinte: "#C8C4E8", atouts: ["Effet waouh", "Idée cadeau"], fournisseur: F("1005006967255846", "32,79 €", "7 000", "4,9") },
+  reveilBois: { id: "reveilBois", nom: "Réveil en bois LED", prix: "32,90 €", pourquoi: "Un réveil qui ressemble à un bloc de bois : simple, joli, utile.", icone: Watch, teinte: "#E6CFA8", atouts: ["Design", "Utile tous les jours"], fournisseur: F("1005006860795461", "11,89 €", "8 000", "4,9") },
+  guirlandePhotos: { id: "guirlandePhotos", nom: "Guirlande photos lumineuse", prix: "14,90 €", pourquoi: "Pour accrocher ses photos avec de petites lumières : un cadeau tout trouvé.", icone: Lightbulb, teinte: "#F3DFA8", atouts: ["Petit prix", "Idée cadeau"], fournisseur: F("1005006162823756", "3,19 €", "4 000", "4,6") },
+  chouchous: { id: "chouchous", nom: "Chouchous en satin", prix: "19,90 €", pourquoi: "Doux pour les cheveux, jolis au poignet : un petit achat plaisir.", icone: Sparkles, teinte: "#E8D2B4", atouts: ["Petit prix", "Se rachète"], fournisseur: F("1005002176022430", "6,59 €", "465", "4,9") },
+  lisseur: { id: "lisseur", nom: "Brosse lissante sans fil", prix: "44,90 €", pourquoi: "Elle se glisse dans un sac : le résultat se voit tout de suite en vidéo.", icone: Sparkles, teinte: "#D9C2B0", atouts: ["Résultat visible", "Sans fil"], fournisseur: F("1005012177116162", "16,19 €", "3 000", "4,9") },
+  bandeau: { id: "bandeau", nom: "Bandeau éponge skincare", prix: "12,90 €", pourquoi: "Le bandeau des routines beauté : tout le monde le voit sur TikTok.", icone: Droplet, teinte: "#F2E6DC", atouts: ["Petit prix", "Tendance"], fournisseur: F("1005006997323790", "2,94 €", "10 000", "4,9") },
+  pinceaux: { id: "pinceaux", nom: "Set de pinceaux maquillage", prix: "24,90 €", pourquoi: "Un set complet et joli : simple à présenter, facile à offrir.", icone: Sparkles, teinte: "#E8D6C6", atouts: ["Idée cadeau", "Facile à montrer"], fournisseur: F("1005008406303608", "7,26 €", "20 000", "4,9") },
+  sacBanane: { id: "sacBanane", nom: "Sac banane bandoulière", prix: "39,90 €", pourquoi: "Pratique et tendance : il se porte en ville comme en voyage.", icone: Backpack, teinte: "#C9D3E3", atouts: ["Tendance", "Pratique"], fournisseur: F("1005007634693841", "16,55 €", "5 000", "4,9") },
+  collier: { id: "collier", nom: "Collier chaîne en acier", prix: "14,90 €", pourquoi: "Un bijou qui ne s’oxyde pas, à petit prix : facile à vendre et à offrir.", icone: Gem, teinte: "#EAD8A8", atouts: ["Petit prix", "Idée cadeau"], fournisseur: F("1005005714748424", "1,26 €", "10 000", "4,7") },
+  porteCartes: { id: "porteCartes", nom: "Porte-cartes minimaliste", prix: "14,90 €", pourquoi: "Il remplace le portefeuille encombrant : un petit prix qui se vend toute l’année.", icone: Package, teinte: "#D2CCC4", atouts: ["Petit prix", "Utile à tous"], fournisseur: F("1005006967534304", "1,79 €", "40 000", "4,9") },
+  gants: { id: "gants", nom: "Gants tactiles d’hiver", prix: "16,90 €", pourquoi: "Des gants qui marchent avec l’écran du téléphone : parfait en hiver.", icone: Shirt, teinte: "#C9C9CF", atouts: ["Saison", "Petit prix"], fournisseur: F("1005007171165319", "2,99 €", "30 000", "4,9") },
+  corde: { id: "corde", nom: "Corde à sauter de vitesse", prix: "17,90 €", pourquoi: "Petite, pas chère, et parfaite pour les bonnes résolutions de janvier.", icone: Dumbbell, teinte: "#D6C9BE", atouts: ["Bonnes résolutions", "Se filme en action"], fournisseur: F("1005007010551154", "4,09 €", "10 000", "4,9") },
+  roueAbdos: { id: "roueAbdos", nom: "Roue abdominale", prix: "29,90 €", pourquoi: "Un seul accessoire pour travailler les abdos à la maison.", icone: Dumbbell, teinte: "#D9C38A", atouts: ["Bonnes résolutions", "Facile à montrer"], fournisseur: F("1005013019558781", "9,79 €", "1 000", "4,8") },
+  massage: { id: "massage", nom: "Mini pistolet de massage", prix: "24,90 €", pourquoi: "Il détend les muscles après le sport : la vidéo parle d’elle-même.", icone: Dumbbell, teinte: "#F0C9D2", atouts: ["Résultat visible", "Petit format"], fournisseur: F("1005008932506726", "4,89 €", "5 000", "4,9") },
+  tapisYoga: { id: "tapisYoga", nom: "Tapis de yoga antidérapant", prix: "27,90 €", pourquoi: "L’essentiel pour le sport à la maison, très demandé en janvier.", icone: Dumbbell, teinte: "#E9B8C6", atouts: ["Bonnes résolutions", "Utile tous les jours"], fournisseur: F("1005006995272203", "8,19 €", "10 000", "4,9") },
+  brassard: { id: "brassard", nom: "Brassard téléphone running", prix: "16,90 €", pourquoi: "Pour courir avec son téléphone : petit prix, besoin évident.", icone: Smartphone, teinte: "#C7CCD4", atouts: ["Petit prix", "Utile"], fournisseur: F("1005006966286747", "6,19 €", "3 000", "4,9") },
+  chargeur: { id: "chargeur", nom: "Station de charge 3-en-1", prix: "49,90 €", pourquoi: "Téléphone, montre et écouteurs chargés au même endroit : un bel objet de bureau.", icone: Smartphone, teinte: "#C9CDD6", atouts: ["Look premium", "Idée cadeau"], fournisseur: F("1005006860919298", "21,89 €", "9 000", "4,9") },
+  anneauLumineux: { id: "anneauLumineux", nom: "Anneau lumineux sur trépied", prix: "32,90 €", pourquoi: "L’outil des créateurs de contenu : il parle directement à ta cible.", icone: Lightbulb, teinte: "#E3E3E8", atouts: ["Pour les créateurs", "Facile à montrer"], fournisseur: F("1005006727789303", "11,79 €", "3 000", "4,9") },
+  barreEcran: { id: "barreEcran", nom: "Barre lumineuse pour écran", prix: "27,90 €", pourquoi: "Elle éclaire le bureau sans refléter sur l’écran : parfaite pour étudier.", icone: Lightbulb, teinte: "#D4D8DE", atouts: ["Utile pour étudier", "Setup"], fournisseur: F("1005009582350684", "8,29 €", "10 000", "4,9") },
+  souris: { id: "souris", nom: "Souris sans fil lumineuse", prix: "22,90 €", pourquoi: "Une souris colorée qui donne du style au bureau, à petit prix.", icone: Smartphone, teinte: "#CBC3E6", atouts: ["Look gaming", "Petit prix"], fournisseur: F("1005008405941960", "7,29 €", "10 000", "4,9") },
 } satisfies Record<Exclude<IdProduit, "perso">, Produit>;
 
 /** Tous les produits de la sélection (écran 14 : la recherche les passe en revue). */
 export const TOUS_LES_PRODUITS: Produit[] = Object.values(P);
 
 export const PRODUITS: Record<Niche, Produit[]> = {
-  mode: [P.sweat, P.lunettes, P.montre],
-  sport: [P.gourde, P.elastiques, P.sacSport],
-  maison: [P.lampe, P.bougie, P.vase],
-  beaute: [P.jade, P.miroir, P.brosse],
-  tech: [P.support, P.ecouteurs, P.lampeBureau],
-  aucune: [P.lampe, P.gourde, P.support],
+  mode: [P.sweat, P.sacBanane, P.montre, P.lunettes, P.collier, P.porteCartes, P.gants],
+  sport: [P.gourde, P.elastiques, P.tapisYoga, P.corde, P.massage, P.roueAbdos, P.sacSport, P.brassard],
+  maison: [P.lampe, P.diffuseur, P.bougie, P.bouleCristal, P.projecteurEtoiles, P.reveilBois, P.vase, P.guirlandePhotos],
+  beaute: [P.jade, P.lisseur, P.miroir, P.bandeau, P.brosse, P.pinceaux, P.chouchous],
+  tech: [P.chargeur, P.support, P.barreEcran, P.anneauLumineux, P.ecouteurs, P.souris, P.lampeBureau],
+  aucune: [P.diffuseur, P.lampe, P.gourde, P.bouleCristal, P.lisseur, P.chargeur, P.porteCartes, P.tapisYoga],
 };
 
 // ---- Noms proposés (écran 13) ----
@@ -306,6 +351,28 @@ const NOIR = "#1E1E24";
 const BLANC = "#F4F2EE";
 
 export const FICHES: Record<IdProduit, Fiche> = {
+  bouleCristal: { benefices: ["Gravure 3D dans le verre", "Socle en bois lumineux", "Alimentée par USB"], option: { label: "Motif", valeurs: [{ nom: "Saturne" }, { nom: "Lune" }, { nom: "Galaxie" }] }, description: "Une sphère de verre gravée en 3D qui s’illumine sur son socle en bois." },
+  diffuseur: { benefices: ["Brume effet flamme", "Diffuse tes huiles", "Silencieux"], option: { label: "Couleur", valeurs: [{ nom: "Noir" }, { nom: "Blanc" }] }, description: "Un diffuseur d’arômes dont la brume ressemble à une petite flamme." },
+  projecteurEtoiles: { benefices: ["Projette étoiles et galaxies", "Plusieurs disques", "Minuteur"], option: { label: "Couleur", valeurs: [{ nom: "Noir" }] }, description: "Un projecteur qui couvre ton plafond d’étoiles et de galaxies." },
+  reveilBois: { benefices: ["Effet bois naturel", "Heure et température", "Commande vocale"], option: { label: "Bois", valeurs: [{ nom: "Clair" }, { nom: "Foncé" }] }, description: "Un réveil discret en effet bois qui affiche l’heure et la température." },
+  guirlandePhotos: { benefices: ["20 petites pinces", "Lumière chaude", "Fonctionne à piles"], option: { label: "Longueur", valeurs: [{ nom: "3 m" }, { nom: "6 m" }] }, description: "Une guirlande de lumières chaudes avec des pinces pour tes photos." },
+  chouchous: { benefices: ["Extra larges", "Toucher satiné", "Plusieurs coloris"], option: { label: "Lot", valeurs: [{ nom: "Lot de 3" }, { nom: "Lot de 6" }] }, description: "Des chouchous extra larges au toucher doux et satiné." },
+  lisseur: { benefices: ["Sans fil, rechargeable", "Format de poche", "Chauffe vite"], option: { label: "Couleur", valeurs: [{ nom: "Noir" }, { nom: "Rose" }] }, description: "Une petite brosse chauffante sans fil pour lisser tes cheveux partout." },
+  bandeau: { benefices: ["Éponge toute douce", "Tient les cheveux", "Lavable"], option: { label: "Couleur", valeurs: [{ nom: "Blanc" }, { nom: "Rose" }, { nom: "Beige" }] }, description: "Le bandeau moelleux pour faire ta routine beauté sans cheveux dans le visage." },
+  pinceaux: { benefices: ["13 pinceaux", "Poils doux", "Teint, yeux, lèvres"], option: { label: "Couleur", valeurs: [{ nom: "Noir et or" }] }, description: "Un set de pinceaux pour le teint, les yeux et les lèvres." },
+  sacBanane: { benefices: ["Nylon résistant", "Plusieurs poches", "Sangle réglable"], option: { label: "Couleur", valeurs: [{ nom: "Bleu" }, { nom: "Noir" }, { nom: "Gris" }] }, description: "Un sac banane en nylon à porter en bandoulière, avec plusieurs poches." },
+  collier: { benefices: ["Acier inoxydable", "Ne noircit pas", "Chaîne fine"], option: { label: "Couleur", valeurs: [{ nom: "Doré" }, { nom: "Argenté" }] }, description: "Une chaîne fine en acier inoxydable, à porter seule ou superposée." },
+  porteCartes: { benefices: ["Ultra fin", "Plusieurs cartes", "Toucher souple"], option: { label: "Couleur", valeurs: [{ nom: "Noir" }, { nom: "Marron" }] }, description: "Un porte-cartes ultra fin pour sortir sans portefeuille encombrant." },
+  gants: { benefices: ["Tactiles sur 3 doigts", "Maille chaude", "Unisexe"], option: { label: "Couleur", valeurs: [{ nom: "Noir" }, { nom: "Gris" }] }, description: "Des gants chauds qui laissent utiliser ton téléphone sans les enlever." },
+  corde: { benefices: ["Câble en acier", "Poignées confortables", "Longueur réglable"], option: { label: "Couleur", valeurs: [{ nom: "Noir et rouge" }, { nom: "Noir" }] }, description: "Une corde à sauter rapide et réglable pour un cardio efficace." },
+  roueAbdos: { benefices: ["Roue antidérapante", "Poignées en mousse", "Se range partout"], option: { label: "Couleur", valeurs: [{ nom: "Noir et jaune" }] }, description: "La roue pour renforcer ses abdominaux à la maison." },
+  massage: { benefices: ["Format de poche", "Rechargeable", "Plusieurs vitesses"], option: { label: "Couleur", valeurs: [{ nom: "Rose" }, { nom: "Noir" }] }, description: "Un petit pistolet de massage pour détendre tes muscles après l’effort." },
+  tapisYoga: { benefices: ["Antidérapant", "Confortable", "Se roule facilement"], option: { label: "Couleur", valeurs: [{ nom: "Rose" }, { nom: "Violet" }, { nom: "Noir" }] }, description: "Un tapis confortable et antidérapant pour le yoga et le sport à la maison." },
+  brassard: { benefices: ["Écran tactile accessible", "Bande réglable", "Poche pour les clés"], option: { label: "Taille", valeurs: [{ nom: "M" }, { nom: "L" }] }, description: "Un brassard pour garder ton téléphone sur toi pendant la course." },
+  chargeur: { benefices: ["Charge 3 appareils", "Sans fil, magnétique", "Pliable"], option: { label: "Couleur", valeurs: [{ nom: "Noir" }, { nom: "Blanc" }] }, description: "Une station qui recharge sans fil ton téléphone, ta montre et tes écouteurs." },
+  anneauLumineux: { benefices: ["Lumière réglable", "Trépied inclus", "Support téléphone"], option: { label: "Taille", valeurs: [{ nom: "26 cm" }] }, description: "Un anneau de lumière sur trépied pour des vidéos et des photos bien éclairées." },
+  barreEcran: { benefices: ["Se pose sur l’écran", "Sans reflet", "Lumière réglable"], option: { label: "Longueur", valeurs: [{ nom: "30 cm" }, { nom: "40 cm" }] }, description: "Une lampe qui se clipse sur ton écran pour éclairer ton bureau." },
+  souris: { benefices: ["Sans fil", "Rechargeable", "Silencieuse"], option: { label: "Couleur", valeurs: [{ nom: "Noir" }] }, description: "Une souris sans fil rechargeable et silencieuse, avec un éclairage coloré." },
   perso: { benefices: ["Simple à utiliser", "Pratique au quotidien", "Joli à offrir"], option: { label: "Modèle", valeurs: [{ nom: "Standard" }] }, description: "Le produit que tu as choisi." },
   sweat: {
     benefices: ["Coton doux et épais", "Coupe ample, unisexe", "Ton logo imprimé dessus"],

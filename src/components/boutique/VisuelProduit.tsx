@@ -78,7 +78,7 @@ export function VisuelProduit({ id, teinte, fond = "studio", className = "", sty
           </linearGradient>
         </defs>
         <ellipse cx="100" cy="174" rx="62" ry="8" fill={ref("ombre")} />
-        {DESSINS[id](u, ref)}
+        {(DESSINS[id] ?? DESSINS.perso!)(u, ref)}
       </svg>
     </div>
   );
@@ -109,7 +109,7 @@ function Cyl({ id, clair, base, sombre }: { id: string; clair: string; base: str
   );
 }
 
-const DESSINS: Record<IdProduit, Dessin> = {
+const DESSINS: Partial<Record<IdProduit, Dessin>> = {
   perso: (u, ref) => (
     <g>
       <defs>

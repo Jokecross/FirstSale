@@ -420,7 +420,12 @@ export function EcranProduit({ e, p }: { e: EtatParcours; p: Profil }) {
   const perso = e.analyse?.produit ? produitPerso(e.analyse.produit) : null;
   const [cherche, setCherche] = useState(() => !perso && !dejaCherche.has(p.niche) && e.choix.produit === undefined);
   const catalogue = PRODUITS[p.niche];
-  const produits = perso ? [perso, ...catalogue.slice(0, 2)] : catalogue;
+  const tousLesProduits = perso ? [perso, ...catalogue] : catalogue;
+  const [tout, setTout] = useState(false);
+  // 3 produits mis en avant, les autres sur demande ; si le produit choisi est plus loin, on montre tout.
+  const choisiLoin = e.choix.monProduit !== 1 && (e.choix.produit ?? 0) >= (perso ? 2 : 3);
+  const produits = tout || choisiLoin ? tousLesProduits : tousLesProduits.slice(0, 3);
+  const restants = tousLesProduits.length - produits.length;
   const estChoisi = (pr: Produit) => (pr.id === "perso" ? e.choix.monProduit === 1 : e.choix.monProduit !== 1 && e.choix.produit === catalogue.indexOf(pr));
   const choisirProduit = (pr: Produit) => {
     if (pr.id === "perso") return parcours.choisir("monProduit", 1);
@@ -448,7 +453,11 @@ export function EcranProduit({ e, p }: { e: EtatParcours; p: Profil }) {
         >
           <EnTete
             titre="Choisis ton premier produit"
-            aide={perso ? "Ton produit, et 2 alternatives qui se vendent déjà bien. Tu pourras en changer ensuite." : "3 produits qui se vendent déjà bien, choisis pour toi. Tu pourras en changer ensuite."}
+            aide={
+              perso
+                ? `Ton produit, et ${catalogue.length} alternatives qui se vendent déjà bien. Tu pourras en changer ensuite.`
+                : `${catalogue.length} produits qui se vendent déjà bien, choisis pour toi. Tu pourras en changer ensuite.`
+            }
           />
           <div role="radiogroup" aria-label="Ton premier produit" className="grid gap-3 lg:grid-cols-3 lg:gap-5">
             {produits.map((pr, i) => {
@@ -462,7 +471,7 @@ export function EcranProduit({ e, p }: { e: EtatParcours; p: Profil }) {
                   onClick={() => choisirProduit(pr)}
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, ease: COURBE, delay: 0.08 + i * 0.1 }}
+                  transition={{ duration: 0.5, ease: COURBE, delay: 0.08 + Math.min(i, 3) * 0.1 }}
                   whileTap={{ scale: 0.98 }}
                   className={`relative flex cursor-pointer items-stretch gap-4 rounded-[24px] border p-2.5 text-left text-white transition-[border-color,background-color,box-shadow] duration-200 lg:flex-col lg:gap-0 lg:p-2.5 ${
                     choisi
@@ -517,6 +526,15 @@ export function EcranProduit({ e, p }: { e: EtatParcours; p: Profil }) {
               );
             })}
           </div>
+          {restants > 0 && (
+            <button
+              type="button"
+              onClick={() => setTout(true)}
+              className="mx-auto flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/[.05] px-6 text-[16px] font-semibold text-white hover:border-white/45"
+            >
+              Voir {restants} autres produits
+            </button>
+          )}
         </motion.div>
       )}
     </AnimatePresence>
