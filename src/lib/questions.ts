@@ -99,7 +99,7 @@ export const QUESTIONS = {
     options: [
       { label: "Quelques centaines d’euros", message: "Un vrai coup de pouce : une boutique qui vend régulièrement peut suffire.", icone: PiggyBank },
       { label: "Entre 500 et 1 500 €", message: "Un vrai complément. On construit d’abord une base solide : ta première vente.", icone: Wallet },
-      { label: "Plus de 1 500 €", message: "Ça se construit dans la durée. Première étape : prouver que ton produit se vend.", icone: TrendingUp },
+      { label: "Plus de 3 000 €", message: "Ça se construit dans la durée. Première étape : prouver que ton produit se vend.", icone: TrendingUp },
       { label: "Je veux surtout essayer", message: "Parfait pour commencer sans pression, une étape à la fois.", icone: Compass },
     ],
   },
