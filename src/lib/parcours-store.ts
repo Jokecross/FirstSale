@@ -32,6 +32,8 @@ export type EtatParcours = {
   /** Ce qu'il a collé sur l'accueil (texte, lien, capture), et ce qu'on en a compris. */
   entree: Entree | null;
   analyse: Analyse | null;
+  /** Photo studio du produit collé : en cours, prête ou échouée (on garde alors la photo d'origine). */
+  photoStudio: "" | "en-cours" | "ok" | "echec";
 };
 
 const CLE = "firstsale:parcours:v2";
@@ -48,6 +50,7 @@ const INITIAL: EtatParcours = {
   textes: null,
   entree: null,
   analyse: null,
+  photoStudio: "",
 };
 
 let etat: EtatParcours = INITIAL;
@@ -103,10 +106,19 @@ export const parcours = {
     const entree = texte || image ? { texte, image } : null;
     if (entree) choix.entree = 1;
     else delete choix.entree;
-    ecrire({ ...etat, idee: texte || etat.idee, etape: 0, choix, entree, analyse: null, textes: null });
+    ecrire({ ...etat, idee: texte || etat.idee, etape: 0, choix, entree, analyse: null, textes: null, photoStudio: "" });
   },
   analyser(analyse: Analyse) {
     ecrire({ ...lire(), analyse });
+  },
+  etatPhoto(photoStudio: EtatParcours["photoStudio"]) {
+    ecrire({ ...lire(), photoStudio });
+  },
+  /** La photo studio est prête : elle remplace la photo d'origine du produit collé. */
+  remplacerPhoto(photo: string) {
+    const e = lire();
+    if (!e.analyse?.produit) return;
+    ecrire({ ...e, photoStudio: "ok", analyse: { ...e.analyse, produit: { ...e.analyse.produit, photo } } });
   },
   choisir(id: string, option: number) {
     const e = lire();

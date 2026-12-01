@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { VisuelProduit } from "@/components/boutique/VisuelProduit";
 import { detecter, type Analyse, type Entree } from "@/lib/analyse";
 import { reduire } from "@/lib/image";
+import { lancerPhotoStudio } from "@/lib/photo-studio";
 import { NICHES, prixConseille } from "@/lib/catalogue";
 import { parcours, type EtatParcours } from "@/lib/parcours-store";
 import { QUESTIONS, UNIVERS, devinerUnivers } from "@/lib/questions";
@@ -85,6 +86,8 @@ export function EcranAnalyse({ e }: { e: EtatParcours }) {
       parcours.choisir("vendre", resultat.univers === "aucune" ? UNIVERS.aucune : UNIVERS[resultat.univers]);
       if (resultat.produit) parcours.choisir("monProduit", 1);
       parcours.analyser(resultat);
+      // Photo studio en arrière-plan : prête quand sa boutique apparaît
+      if (resultat.produit?.photo) lancerPhotoStudio(resultat.produit.nom, resultat.produit.photo);
     })();
     return () => {
       window.clearInterval(t);
@@ -181,7 +184,11 @@ export function EcranAnalyse({ e }: { e: EtatParcours }) {
               </div>
               <p className="m-0 flex items-center gap-2 text-[16px] text-brume">
                 <Sparkles aria-hidden="true" size={17} strokeWidth={2} className="text-orange" />
-                On va construire ta boutique autour de ce produit.
+                {e.photoStudio === "en-cours"
+                  ? "On prépare une photo studio de ton produit, pour ta boutique."
+                  : e.photoStudio === "ok"
+                    ? "Sa photo studio est prête : on construit ta boutique autour."
+                    : "On va construire ta boutique autour de ce produit."}
               </p>
             </>
           ) : a.type === "idee" && a.univers !== "aucune" ? (
