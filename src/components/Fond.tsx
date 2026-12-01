@@ -13,7 +13,9 @@ export function Fond() {
   const accueil = usePathname() === "/";
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+    // Le fond dépasse de 240 px sous l'écran : sur iPhone, les halos continuent sous la barre de Safari
+    // (au lieu d'une bande noire qui coupe le dégradé). Les halos sont décalés d'autant pour rester au même endroit.
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 bottom-[-240px] overflow-hidden">
       {/* Trois halos flous qui dérivent lentement : page d'accueil seulement */}
       <motion.div
         className="absolute inset-0"
@@ -23,18 +25,23 @@ export function Fond() {
       >
         <div
           className="halo"
-          style={{ left: "-8vw", bottom: "-4vh", width: "46vw", height: "46vh", background: "var(--lueur-bleue)", opacity: 0.75 }}
+          style={{ left: "-8vw", bottom: "calc(240px - 4vh)", width: "46vw", height: "calc(46vh + 180px)", background: "var(--lueur-bleue)", opacity: 0.75 }}
         />
         <div
           className="halo"
-          style={{ left: "30vw", bottom: "2vh", width: "40vw", height: "40vh", background: "var(--lueur-rose)", opacity: 0.6, animationDuration: "23s" }}
+          style={{ left: "30vw", bottom: "calc(240px + 2vh)", width: "40vw", height: "40vh", background: "var(--lueur-rose)", opacity: 0.6, animationDuration: "23s" }}
         />
         <div
           className="halo"
           style={{
-            right: "-8vw", bottom: "-4vh", width: "46vw", height: "46vh", background: "var(--lueur-orange)", opacity: 0.75,
+            right: "-8vw", bottom: "calc(240px - 4vh)", width: "46vw", height: "calc(46vh + 180px)", background: "var(--lueur-orange)", opacity: 0.75,
             animationDuration: "20s", animationDirection: "alternate-reverse",
           }}
+        />
+        {/* Prolongement sous l'écran : la couleur des halos continue jusqu'en bas, sans bord net */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-[300px]"
+          style={{ background: "linear-gradient(90deg, rgba(36,80,255,.45), rgba(255,61,154,.35) 50%, rgba(255,90,31,.45))", filter: "blur(40px)" }}
         />
       </motion.div>
 
