@@ -46,18 +46,27 @@ function photoDeDepart(p: Profil): string | null {
   return PHOTOS[p.produit.id] ? `/produits/${p.produit.id}/clair.jpg` : null;
 }
 
-/** Lance la génération si elle n'est pas déjà faite (ou en cours) pour ces choix. */
+/** Choix déjà lancés dans cette page (après un rechargement, on reprend ce qui manque). */
+const lances = new Set<string>();
+
+/** Lance la génération si elle n'est pas déjà faite ou en cours pour ces choix. */
 export function lancerVisuels(p: Profil, e: EtatParcours) {
   const cle = cleVisuels(p);
-  if (e.visuels?.cle === cle) return;
+  // Déjà lancé dans cette page pour ces choix (et pas remplacé depuis par d'autres choix) : rien à faire.
+  if (lances.has(cle) && e.visuels?.cle === cle) return;
   // Produit collé : on attend sa photo studio, meilleure base que la capture.
   if (p.produit.id === "perso" && e.photoStudio === "en-cours") return;
+  lances.add(cle);
+  // Mêmes choix qu'avant un rechargement : on garde les visuels prêts et on refait les autres.
+  const prets = e.visuels?.cle === cle ? e.visuels.images : {};
+  const aFaire = SORTES.filter((s) => !prets[s]);
+  if (!aFaire.length) return;
   const depart = photoDeDepart(p);
-  parcours.debutVisuels(cle);
+  parcours.debutVisuels(cle, prets);
   void (async () => {
     const image = depart ? await reduire(depart, 1024, 0.88) : null;
     await Promise.all(
-      SORTES.map(async (sorte) => {
+      aFaire.map(async (sorte) => {
         try {
           if (!image) throw new Error("pas de photo");
           const r = await fetch("/api/visuel", {

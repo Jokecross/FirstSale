@@ -132,9 +132,10 @@ export const parcours = {
     if (!e.analyse?.produit) return;
     ecrire({ ...e, photoStudio: "ok", analyse: { ...e.analyse, produit: { ...e.analyse.produit, photo } } });
   },
-  /** Début de la génération des visuels de sa boutique (remplace ceux d'un autre produit ou d'un autre style). */
-  debutVisuels(cle: string) {
-    ecrire({ ...lire(), visuels: { cle, images: {}, etat: { scene: "en-cours", detail: "en-cours", vertical: "en-cours" } } });
+  /** Début (ou reprise) de la génération des visuels de sa boutique : on garde ceux déjà prêts pour les mêmes choix. */
+  debutVisuels(cle: string, images: Visuels["images"] = {}) {
+    const etat = (k: SorteVisuel): EtatVisuel => (images[k] ? "ok" : "en-cours");
+    ecrire({ ...lire(), visuels: { cle, images, etat: { scene: etat("scene"), detail: etat("detail"), vertical: etat("vertical") } } });
   },
   /** Un visuel est prêt (ou a échoué : null). Ignoré si ses choix ont changé entre-temps. */
   ajouterVisuel(cle: string, sorte: SorteVisuel, image: string | null) {
