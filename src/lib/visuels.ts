@@ -11,9 +11,21 @@ import { cleVisuels, type Profil } from "./profil";
 
 const SORTES: SorteVisuel[] = ["scene", "detail", "vertical"];
 
+/** Une photo du site, téléchargée puis convertie en data URL (un simple `new Image()` est parfois abandonné en ligne). */
+async function enDataUrl(url: string): Promise<string> {
+  const blob = await (await fetch(url)).blob();
+  return await new Promise((ok, ko) => {
+    const lecteur = new FileReader();
+    lecteur.onload = () => ok(String(lecteur.result));
+    lecteur.onerror = ko;
+    lecteur.readAsDataURL(blob);
+  });
+}
+
 /** Charge une image (URL ou data URL) et la renvoie en JPEG, réduite à `cote` px au plus. */
-async function reduire(src: string, cote: number, qualite: number): Promise<string | null> {
+async function reduire(source: string, cote: number, qualite: number): Promise<string | null> {
   try {
+    const src = source.startsWith("data:") ? source : await enDataUrl(source);
     const img = new Image();
     img.src = src;
     await img.decode();
