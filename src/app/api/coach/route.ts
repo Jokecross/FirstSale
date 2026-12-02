@@ -123,7 +123,8 @@ function messageErreur(erreur: unknown): string {
 }
 
 export async function POST(requete: Request) {
-  const refus = verifier(requete, { nom: "coach", parFenetre: 40, fenetreMs: 3_600_000, parJour: 3000 });
+  // 15 messages par jour et par connexion (10 + 3 de grâce, un peu de marge pour les connexions partagées).
+  const refus = verifier(requete, { nom: "coach", parFenetre: 15, fenetreMs: 86_400_000, parJour: 3000 });
   if (refus) return refus;
   if (tropGros(requete, 4_400_000)) return new Response("Message trop lourd", { status: 413 });
   let corps: unknown;

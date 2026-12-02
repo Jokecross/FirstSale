@@ -86,6 +86,6 @@ export const DOMAINE_BOUTIQUES = "[domaine]";
 
 
 /** Coach IA : messages par jour (prototype, compté dans le navigateur ; à faire côté serveur avec le compte). */
-export const COACH_MESSAGES_PAR_JOUR = 30;
+export const COACH_MESSAGES_PAR_JOUR = 10;
 /** Messages en plus accordés quand la limite tombe au milieu d'une conversation : on ne coupe jamais un blocage. */
-export const COACH_MESSAGES_DE_GRACE = 10;
+export const COACH_MESSAGES_DE_GRACE = 3;
