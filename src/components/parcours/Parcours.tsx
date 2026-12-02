@@ -6,9 +6,10 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { FORMULES, FORMULE_RECOMMANDEE } from "@/lib/a-fixer";
-import { AUTOMATIQUES, ETAPES, PHASES, visible } from "@/lib/etapes";
+import { AUTOMATIQUES, ETAPES, PHASES, indexDe, visible } from "@/lib/etapes";
+import { attendrePaiement } from "@/lib/paiement";
 import { parcours, useParcours, type EtatParcours } from "@/lib/parcours-store";
 import { profil } from "@/lib/profil";
 import { lancerVisuels } from "@/lib/visuels";
@@ -25,6 +26,7 @@ import { EcranAnalyse } from "./ecrans/Analyse";
 import { EcranCreation } from "./ecrans/Creation";
 import { EcranRevelation } from "./ecrans/Revelation";
 import { EcranFranchise, EcranSuite } from "./ecrans/Suite";
+import { FeuillePaiement, type EtatPaiement } from "./Paiement";
 import { COURBE } from "./ui";
 
 // Chaque écran apparaît en montant légèrement ; en revenant en arrière, il descend.
@@ -122,6 +124,13 @@ function BarreDePhases({ i }: { i: number }) {
   );
 }
 
+/** Au retour de la banque, Whop ajoute ?retour=paiement&payment=pay_…&status=succeeded|failed|canceled. */
+function lireRetourBanque(): { id: string | null; statut: string | null } | null {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search);
+  return q.get("retour") === "paiement" ? { id: q.get("payment"), statut: q.get("status") } : null;
+}
+
 export function Parcours() {
   const e = useParcours();
   const monte = useMonte();
@@ -145,6 +154,33 @@ export function Parcours() {
     demarrerSauvegarde();
     reprendre();
   }, []);
+
+  // Paiement : la fenêtre Whop s'ouvre depuis le bouton de l'offre.
+  // Retour de la banque (3D Secure…) : Whop revient sur /parcours?retour=paiement&payment=…&status=…
+  // Le statut de l'adresse ne prouve rien : c'est le serveur qui vérifie le paiement chez Whop.
+  const [retourBanque] = useState(lireRetourBanque);
+  const [paiement, setPaiement] = useState<EtatPaiement>(
+    retourBanque ? (retourBanque.statut === "succeeded" ? "verification" : "ouvert") : "ferme",
+  );
+  const [alertePaiement, setAlertePaiement] = useState<string | null>(
+    retourBanque && retourBanque.statut !== "succeeded" ? "Ton paiement n’est pas passé. Aucun argent n’a été pris : tu peux réessayer." : null,
+  );
+  const fermerPaiement = useCallback(() => setPaiement("ferme"), []);
+  const payee = useCallback(() => {
+    setPaiement("ferme");
+    setAlertePaiement(null);
+    setSens(1);
+    parcours.allerA(indexDe("generation"));
+  }, []);
+  useEffect(() => {
+    if (!retourBanque) return;
+    window.history.replaceState(null, "", "/parcours");
+    if (retourBanque.statut !== "succeeded") return;
+    void attendrePaiement(retourBanque.id).then((ok) => {
+      if (ok || retourBanque.id) payee();
+      else setPaiement("ferme");
+    });
+  }, [retourBanque, payee]);
 
   // Dès que son produit est choisi (écran « compte » et après) : on génère ses photos et sa pub en arrière-plan,
   // pour qu'elles soient prêtes à la création de sa boutique. Rien n'est relancé si ses choix n'ont pas changé.
@@ -174,7 +210,7 @@ export function Parcours() {
   function cliquerBas() {
     if (!bas?.actif) return;
     const manque = bas.garde ? document.getElementById(bas.garde) : null;
-    if (!manque) return suivant();
+    if (!manque) return etape.id === "offre" ? setPaiement("ouvert") : suivant();
     manque.scrollIntoView({ block: "center", behavior: "smooth" });
     manque.classList.remove("rappel");
     void manque.offsetWidth;
@@ -296,6 +332,17 @@ export function Parcours() {
               />
             </button>
           </div>
+        )}
+
+        {monte && (
+          <FeuillePaiement
+            etat={paiement}
+            formule={e.choix.formule ?? FORMULE_RECOMMANDEE}
+            email={e.email}
+            alerte={alertePaiement}
+            onFermer={fermerPaiement}
+            onPaye={payee}
+          />
         )}
 
         {/* Prototype : recommencer depuis le début */}

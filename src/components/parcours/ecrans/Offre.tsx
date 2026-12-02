@@ -12,7 +12,6 @@ import {
   Check,
   ChevronDown,
   Clapperboard,
-  CreditCard,
   Lock,
   Megaphone,
   MessageCircle,
@@ -24,7 +23,7 @@ import {
   Type,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { ApercuBoutique } from "@/components/boutique/ApercuBoutique";
 import { Telephone } from "@/components/boutique/Cadres";
 import {
@@ -39,9 +38,8 @@ import {
 import { echosOffre, objectifDe, type Echo } from "@/lib/echos";
 import { parcours, type EtatParcours } from "@/lib/parcours-store";
 import type { Profil } from "@/lib/profil";
-import { AFixer, COURBE, Encadre, NotePrototype, TITRE } from "../ui";
-
-const MOYENS = ["Carte", "Apple Pay", "Google Pay"];
+import { RENOUVELLEMENT } from "@/lib/whop-formules";
+import { AFixer, COURBE, Encadre, TITRE } from "../ui";
 
 function Titre({ children }: { children: ReactNode }) {
   return (
@@ -130,7 +128,6 @@ function TuNousAsDit({ echos, prenom }: { echos: Echo[]; prenom: string }) {
 
 export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
   const formule = e.choix.formule ?? FORMULE_RECOMMANDEE;
-  const [moyen, setMoyen] = useState(0);
   const echos = echosOffre(e, p);
   const objectif = objectifDe(e);
 
@@ -403,31 +400,6 @@ export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
         {/* Paiement */}
         <div className="flex flex-col gap-3">
           <Titre>Paiement</Titre>
-          <div
-            role="radiogroup"
-            aria-label="Moyen de paiement"
-            className="grid grid-cols-3 gap-2"
-          >
-            {MOYENS.map((m, i) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={moyen === i}
-                onClick={() => setMoyen(i)}
-                className={`flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2 text-[15px] font-semibold transition-colors ${
-                  moyen === i
-                    ? "border-white bg-white text-nuit"
-                    : "border-[var(--trait)] bg-white/[.05] text-white hover:border-white/30"
-                }`}
-              >
-                {i === 0 && (
-                  <CreditCard aria-hidden="true" size={17} strokeWidth={2} />
-                )}
-                {m}
-              </button>
-            ))}
-          </div>
           <label
             id="accord"
             className={`flex cursor-pointer items-start gap-3 rounded-[var(--r-case)] border p-4 text-[15px] leading-normal transition-colors ${
@@ -466,9 +438,9 @@ export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
               En ligne en 24 h, ou remboursé
             </span>
           </p>
-          <NotePrototype>
-            aucun paiement n’est encaissé, le bouton simule la mise en ligne.
-          </NotePrototype>
+          <p className="m-0 text-center text-[14px] leading-normal text-brume">
+            Renouvelé automatiquement {RENOUVELLEMENT[FORMULES[formule].id]}, au même prix. Tu peux arrêter quand tu veux.
+          </p>
         </div>
 
         {/* Questions fréquentes, repliées */}
