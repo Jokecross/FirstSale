@@ -12,11 +12,12 @@ import { PHOTOS } from "@/lib/catalogue";
 import type { Profil } from "@/lib/profil";
 
 /** L'image d'un visuel : la générée si elle est prête, sinon une photo du catalogue (en attendant ou en cas d'échec). */
-function imageDe(p: Profil, sorte: SorteVisuel): { src: string | null; enCours: boolean } {
+export function imageDe(p: Profil, sorte: SorteVisuel): { src: string | null; enCours: boolean } {
   const v = p.visuels;
   const generee = v?.images[sorte];
   if (generee) return { src: generee, enCours: false };
-  const enCours = !v || v.etat[sorte] === "en-cours";
+  // Pas de visuels pour ces choix (pas lancés, ou d'une autre boutique) : la photo du catalogue, sans attente.
+  const enCours = v?.etat[sorte] === "en-cours";
   const vues = PHOTOS[p.produit.id];
   const repli = p.produit.photo ?? (vues ? `/produits/${p.produit.id}/${vues.includes("scene") ? "scene" : "clair"}.jpg` : null);
   return { src: repli, enCours };

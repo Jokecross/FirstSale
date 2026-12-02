@@ -112,3 +112,14 @@ revoke all on function public.statut_dossier(uuid, text) from public, authentica
 grant execute on function public.marquer_payee(text, uuid, text, text, text, text) to anon;
 grant execute on function public.maj_adhesion(text, text, boolean) to anon;
 grant execute on function public.statut_dossier(uuid, text) to anon;
+
+-- (migration « visuel_serveur ») Lecture d'un visuel par le serveur, pour le fichier d'import Shopify.
+create function public.lire_visuel_serveur(p_cle text, p_id uuid, p_sorte text) returns text
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public._serveur_ok(p_cle) then raise exception 'interdit'; end if;
+  return (select v.image from public.visuels v where v.dossier_id = p_id and v.sorte = p_sorte);
+end;
+$$;
+revoke all on function public.lire_visuel_serveur(text, uuid, text) from public, authenticated;
+grant execute on function public.lire_visuel_serveur(text, uuid, text) to anon;

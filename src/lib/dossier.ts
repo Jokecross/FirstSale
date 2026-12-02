@@ -26,6 +26,7 @@ export const PARCOURS_EXEMPLE: EtatParcours = {
   analyse: null,
   photoStudio: "",
   derniereOffre: "",
+  payee: true,
   visuels: null,
 };
 

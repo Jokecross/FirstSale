@@ -4,6 +4,7 @@
 // Prototype : gardé dans le navigateur (localStorage). Avec le compte, ce sera en base (Supabase).
 
 import { useSyncExternalStore } from "react";
+import type { Vendeur } from "./pages-legales";
 import type { Chiffres } from "./programme";
 
 export type MessageCoach = {
@@ -28,6 +29,8 @@ export type EtatEspace = {
   conversation: MessageCoach[];
   /** Messages envoyés au coach aujourd'hui (date au format AAAA-MM-JJ). */
   usage: { jour: string; n: number };
+  /** Ses informations de vendeur, pour remplir ses pages obligatoires. */
+  vendeur?: Vendeur;
   /** Prototype : voir l'autre voie sans refaire le parcours. */
   voieForcee?: "pub" | "contenu";
 };
@@ -134,6 +137,9 @@ export const espace = {
   },
   viderConversation() {
     ecrire({ ...lire(), conversation: [] });
+  },
+  renseignerVendeur(vendeur: Vendeur) {
+    ecrire({ ...lire(), vendeur });
   },
   forcerVoie(voie: "pub" | "contenu") {
     ecrire({ ...lire(), voieForcee: voie });

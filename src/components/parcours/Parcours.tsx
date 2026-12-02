@@ -6,6 +6,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { FORMULES, FORMULE_RECOMMANDEE } from "@/lib/a-fixer";
 import { AUTOMATIQUES, ETAPES, PHASES, indexDe, visible } from "@/lib/etapes";
@@ -139,6 +140,7 @@ function lireRetourBanque(): { id: string | null; statut: string | null } | null
 export function Parcours() {
   const e = useParcours();
   const monte = useMonte();
+  const router = useRouter();
   const [sens, setSens] = useState(1);
   const i = Math.min(Math.max(e.etape, 0), ETAPES.length - 1);
   const etape = ETAPES[i];
@@ -200,6 +202,7 @@ export function Parcours() {
     return () => document.removeEventListener("mouseout", sortie);
   }, [surOffre, montrerDerniereOffre]);
   const payee = useCallback(() => {
+    parcours.marquerPayee();
     setPaiement("ferme");
     setAlertePaiement(null);
     setSens(1);
@@ -221,6 +224,11 @@ export function Parcours() {
   useEffect(() => {
     if (generer) lancerVisuels(p, e);
   });
+
+  // Déjà payé et au-delà de la génération : tout est dans son espace.
+  useEffect(() => {
+    if (monte && e.payee && (etape.id === "maboutique" || etape.id === "partage")) router.replace("/espace");
+  }, [monte, e.payee, etape.id, router]);
 
   // Écran qui ne le concerne pas (ex. l'analyse s'il n'a rien collé) : on passe au suivant.
   useEffect(() => {
@@ -289,7 +297,7 @@ export function Parcours() {
       case "creation":
         return <EcranCreation p={p} suivant={suivant} />;
       case "generation":
-        return <EcranGeneration e={e} p={p} suivant={suivant} />;
+        return <EcranGeneration e={e} p={p} suivant={() => router.push("/espace")} />;
       case "maboutique":
         return <EcranMaBoutique e={e} p={p} suivant={suivant} />;
       case "partage":

@@ -2,44 +2,38 @@
 
 // Le cadre de l'espace : 4 onglets en bas sur téléphone, barre latérale sur ordinateur.
 
-import { MessageCircle, ShoppingBag, Store, Sun, type LucideIcon } from "lucide-react";
+import { Clapperboard, Megaphone, MessageCircle, Store, Sun, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { Logo } from "@brand/Logo";
-import { espace } from "@/lib/espace-store";
 import { useDossier, useMonte } from "@/lib/dossier";
-import { demarrerSauvegarde, reprendre } from "@/lib/sauvegarde";
+import { useParcours } from "@/lib/parcours-store";
+import { demarrerSauvegarde, reprendre, repriseAVenir, useReprise } from "@/lib/sauvegarde";
 
-const ONGLETS: { href: string; label: string; icone: LucideIcon }[] = [
-  { href: "/espace", label: "Aujourd’hui", icone: Sun },
-  { href: "/espace/boutique", label: "Ma boutique", icone: Store },
-  { href: "/espace/ventes", label: "Mes ventes", icone: ShoppingBag },
-  { href: "/espace/coach", label: "Coach", icone: MessageCircle },
-];
+function onglets(voie: "pub" | "contenu"): { href: string; label: string; icone: LucideIcon }[] {
+  return [
+    { href: "/espace", label: "Aujourd’hui", icone: Sun },
+    { href: "/espace/boutique", label: "Ma boutique", icone: Store },
+    voie === "pub" ? { href: "/espace/pub", label: "Ma pub", icone: Megaphone } : { href: "/espace/pub", label: "Mes vidéos", icone: Clapperboard },
+    { href: "/espace/coach", label: "Coach", icone: MessageCircle },
+  ];
+}
 
 function actif(chemin: string, href: string) {
   return href === "/espace" ? chemin === "/espace" : chemin.startsWith(href);
 }
 
-/** Prototype : bandeau discret pour basculer de voie et repérer le profil d'exemple. */
-function BandeauPrototype() {
-  const d = useDossier();
+/** L'espace est réservé aux boutiques payées. Sinon : on le renvoie vers sa boutique ou vers l'accueil. */
+function Porte({ titre, texte, lien, action }: { titre: string; texte: string; lien: string; action: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-white/20 px-3 py-2 text-[13px] text-[#8f95ad]">
-      <span>Prototype{d.exemple ? " · profil d’exemple" : ""} · voie :</span>
-      {(["contenu", "pub"] as const).map((v) => (
-        <button
-          key={v}
-          type="button"
-          onClick={() => espace.forcerVoie(v)}
-          className={`min-h-8 cursor-pointer rounded-full border px-2.5 text-[13px] font-semibold ${
-            d.p.voie === v ? "border-white bg-white text-nuit" : "border-white/20 bg-transparent text-brume"
-          }`}
-        >
-          {v === "pub" ? "Publicité" : "Contenu"}
-        </button>
-      ))}
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-5 px-6 text-center">
+      <Logo />
+      <h1 className="m-0 max-w-[460px] text-[clamp(26px,6vw,34px)] leading-tight font-bold">{titre}</h1>
+      <p className="m-0 max-w-[420px] text-[17px] leading-normal text-brume">{texte}</p>
+      <Link href={lien} className="flex h-[56px] items-center rounded-full bg-white px-7 text-[17px] font-semibold text-nuit no-underline">
+        {action}
+      </Link>
     </div>
   );
 }
@@ -48,12 +42,41 @@ export function Cadre({ children }: { children: ReactNode }) {
   const chemin = usePathname();
   const monte = useMonte();
   const d = useDossier();
+  const parcoursFait = useParcours();
+  const reprise = useReprise();
+  const ONGLETS = onglets(d.p.voie);
 
   // Nouvel onglet : on reprend sa boutique sauvegardée (sinon, le profil d'exemple s'affiche).
   useEffect(() => {
     demarrerSauvegarde();
     reprendre();
   }, []);
+
+  if (!monte) return <div className="min-h-dvh" />;
+  if (reprise || repriseAVenir())
+    return (
+      <p role="status" className="flex min-h-dvh items-center justify-center text-[17px] text-brume">
+        On retrouve ta boutique…
+      </p>
+    );
+  if (d.exemple)
+    return (
+      <Porte
+        titre="Ta boutique n’est pas sur cet appareil"
+        texte="Crée ta boutique en quelques minutes. Si tu l’as déjà créée, ouvre FirstShop sur l’appareil où tu l’as faite."
+        lien="/"
+        action="Créer ma boutique"
+      />
+    );
+  if (!parcoursFait.payee)
+    return (
+      <Porte
+        titre={`${d.p.nomBoutique} t’attend`}
+        texte="Ton espace s’ouvre dès que ta boutique est mise en ligne."
+        lien="/parcours"
+        action="Mettre ma boutique en ligne"
+      />
+    );
 
   return (
     <div className="flex min-h-dvh">
@@ -82,7 +105,6 @@ export function Cadre({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="mt-auto flex flex-col gap-3">
-          {monte && <BandeauPrototype />}
           {monte && (
             <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-3">
               <span className="flex size-10 flex-none items-center justify-center rounded-full bg-[#FFE9CF] text-[16px] font-bold text-nuit">
@@ -116,11 +138,6 @@ export function Cadre({ children }: { children: ReactNode }) {
 
         <main className="mx-auto flex w-full max-w-[680px] flex-1 flex-col px-4 pt-3 pb-[calc(96px+env(safe-area-inset-bottom))] sm:px-6 lg:max-w-[1320px] lg:px-10 lg:pt-10 lg:pb-12 xl:px-14">
           {children}
-          {monte && !chemin.startsWith("/espace/coach") && (
-            <div className="mt-10 lg:hidden">
-              <BandeauPrototype />
-            </div>
-          )}
         </main>
 
         {/* Téléphone : 4 onglets en bas */}

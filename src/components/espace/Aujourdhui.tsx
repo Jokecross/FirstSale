@@ -10,7 +10,6 @@ import {
   Check,
   ChevronDown,
   Clock,
-  Copy,
   Film,
   Link2,
   LifeBuoy,
@@ -21,7 +20,7 @@ import {
   Target,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { AFixer } from "@/components/parcours/ui";
 import { useDossier, useMonte, type Dossier } from "@/lib/dossier";
 import { espace } from "@/lib/espace-store";
@@ -32,84 +31,18 @@ import {
   type SousEtape,
 } from "@/lib/programme";
 import "@/components/accueil/saisie.css";
+import { ACopier, Section } from "./communs";
+import { MiseEnLigneShopify } from "./Shopify";
 
 const COURBE = [0.2, 0.7, 0.2, 1] as const;
-
-function useCopie() {
-  const [copie, setCopie] = useState<string | null>(null);
-  async function copier(cle: string, texte: string) {
-    try {
-      await navigator.clipboard.writeText(texte);
-      setCopie(cle);
-      window.setTimeout(() => setCopie((c) => (c === cle ? null : c)), 1600);
-    } catch {
-      /* presse-papiers indisponible */
-    }
-  }
-  return { copie, copier };
-}
-
-/** Bloc de texte à copier en un geste. */
-function ACopier({
-  id,
-  titre,
-  texte,
-}: {
-  id: string;
-  titre: string;
-  texte: string;
-}) {
-  const { copie, copier } = useCopie();
-  return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[.04] p-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="m-0 text-sm font-semibold tracking-[0.03em] text-brume">
-          {titre}
-        </p>
-        <button
-          type="button"
-          onClick={() => copier(id, texte)}
-          className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[.06] px-3 text-sm font-semibold text-white transition-colors hover:border-white/35"
-        >
-          {copie === id ? (
-            <Check aria-hidden="true" size={15} strokeWidth={2.6} />
-          ) : (
-            <Copy aria-hidden="true" size={15} strokeWidth={2} />
-          )}
-          {copie === id ? "Copié" : "Copier"}
-        </button>
-      </div>
-      <p className="m-0 text-[16px] leading-normal whitespace-pre-line">
-        {texte}
-      </p>
-    </div>
-  );
-}
-
-function Section({
-  icone: Icone,
-  titre,
-  children,
-}: {
-  icone: typeof Film;
-  titre: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-3">
-      <p className="m-0 flex items-center gap-2 text-sm font-semibold tracking-[0.03em] text-brume">
-        <Icone aria-hidden="true" size={16} strokeWidth={2} /> {titre}
-      </p>
-      {children}
-    </div>
-  );
-}
 
 /** Le contenu propre à chaque étape : script, campagne, pas-à-pas… */
 function Contenu({ s }: { s: SousEtape }) {
   const c = s.contenu;
   if (!c) return null;
   switch (c.type) {
+    case "shopify":
+      return <MiseEnLigneShopify />;
     case "script":
       return (
         <div className="grid gap-5 xl:grid-cols-2 xl:gap-6">

@@ -3,7 +3,8 @@
 // Phase 8 — Après le paiement.
 // « generation » : la vraie boutique se génère. Le code qui défile, c'est le vrai réglage de SA boutique
 // (son nom, ses couleurs, sa police, son produit) : pas un faux code de film (docs/CHARTE.md, franchise).
-// Prototype : durée fixe ; une fois branché, l'écran suit la vraie génération (photos, textes, envoi sur Shopify).
+// L'écran attend que ses visuels soient prêts (ou échoués : on garde alors les photos du catalogue),
+// puis il l'emmène dans son espace, où tout est débloqué.
 // « maboutique » : sa boutique en grand, téléphone ou ordinateur, et le bouton « Publier ».
 
 import { AnimatePresence, motion } from "motion/react";
@@ -92,7 +93,7 @@ const ETAPES_GENERATION = [
   "Fiche produit",
   "Photos et première pub",
   "Textes et pages",
-  "Paiement et livraison",
+  "Fichiers pour Shopify",
 ];
 /** Construction de l'aperçu (ApercuBoutique `revele`) selon l'étape atteinte. */
 const REVELE = [0, 1, 2, 3, 3, 3, 4];
@@ -130,6 +131,10 @@ export function EcranGeneration({
 }) {
   const lignes = lignesDe(p, e);
   const [vues, setVues] = useState(0);
+  const [animFinie, setAnimFinie] = useState(false);
+  const [tropLong, setTropLong] = useState(false);
+  const etatV = p.visuels?.etat;
+  const visuelsFinis = !etatV || !Object.values(etatV).includes("en-cours");
   const boite = useRef<HTMLDivElement>(null);
   const PAS = 330;
 
@@ -138,13 +143,21 @@ export function EcranGeneration({
       () => setVues((v) => Math.min(v + 1, lignes.length)),
       PAS,
     );
-    const fin = window.setTimeout(suivant, 600 + lignes.length * PAS + 1300);
+    const fin = window.setTimeout(() => setAnimFinie(true), 600 + lignes.length * PAS + 1300);
+    const limite = window.setTimeout(() => setTropLong(true), 45_000);
     return () => {
       window.clearInterval(t);
       window.clearTimeout(fin);
+      window.clearTimeout(limite);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Tout est prêt (ou on a assez attendu) : direction son espace.
+  useEffect(() => {
+    if (animFinie && (visuelsFinis || tropLong)) suivant();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animFinie, visuelsFinis, tropLong]);
 
   useEffect(() => {
     boite.current?.scrollTo({
@@ -165,7 +178,7 @@ export function EcranGeneration({
         <EnTete
           sur="Paiement reçu"
           titre={
-            fini ? `${p.nomBoutique} est prête` : `On génère ${p.nomBoutique}`
+            fini ? `${p.nomBoutique} est prête` : `On prépare ${p.nomBoutique}`
           }
         />
       </div>
@@ -267,11 +280,11 @@ export function EcranGeneration({
         </div>
       </div>
 
-      <div className="lg:mx-auto lg:w-full lg:max-w-[1000px]">
-        <NotePrototype>
-          génération simulée : rien n’est encore créé.
-        </NotePrototype>
-      </div>
+      {animFinie && !visuelsFinis && !tropLong && (
+        <p role="status" className="m-0 text-center text-[15px] text-brume lg:mx-auto lg:w-full lg:max-w-[1000px]">
+          On termine tes visuels…
+        </p>
+      )}
     </div>
   );
 }
@@ -535,7 +548,7 @@ function Publier({
 }
 
 /** Galerie des thèmes, après le paiement : chaque thème appliqué à SA boutique (son nom, son produit, ses textes). */
-function Themes({
+export function Themes({
   e,
   p,
   ouvert,

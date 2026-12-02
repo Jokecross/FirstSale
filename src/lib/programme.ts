@@ -33,6 +33,7 @@ export type Campagne = {
 export type Lancement = { type: "lancement"; etapes: string[] };
 export type PageProduit = { type: "page-produit"; description: string; lien: string | null; achat: string; prix: string; ecart: string };
 export type Diagnostic = { type: "diagnostic" };
+export type MiseEnLigne = { type: "shopify" };
 export type Attente = { type: "attente"; conseils: string[] };
 
 export type SousEtape = {
@@ -45,7 +46,7 @@ export type SousEtape = {
   minutes: number;
   checklist: string[];
   validation: Validation;
-  contenu?: Script | Campagne | Lancement | PageProduit | Diagnostic | Attente;
+  contenu?: Script | Campagne | Lancement | PageProduit | Diagnostic | Attente | MiseEnLigne;
 };
 
 export const GRANDES_ETAPES = (voie: Profil["voie"]) => [
@@ -88,24 +89,24 @@ export function programme(p: Profil): SousEtape[] {
     {
       id: "boutique-en-ligne",
       etape: 1,
-      titre: "Ouvrir ta boutique sur Shopify",
-      pourquoi: "Ta boutique est prête : sur Shopify, tes clients peuvent payer et être livrés. Les 24 h de la garantie partent de la connexion.",
+      titre: "Mettre ta boutique en ligne sur Shopify",
+      pourquoi: "Shopify encaisse tes clients et gère tes commandes. Tu y importes la boutique qu’on t’a faite : environ 15 minutes, pas à pas.",
       minutes: 15,
-      checklist: ["Créer ton compte Shopify", "Installer l’application FirstShop", "Vérifier ta boutique envoyée", "Choisir ta formule Shopify pour l’ouvrir au public"],
-      validation: "verifiee",
+      checklist: ["Créer ton compte Shopify", "Mettre ton design", "Importer ton produit", "Coller tes pages obligatoires", "Ouvrir ta boutique au public"],
+      validation: "declaration",
+      contenu: { type: "shopify" },
     },
     {
       id: "page-produit",
       etape: 2,
-      titre: "Configurer ton produit sur Shopify",
-      pourquoi: "Ta page est déjà écrite et tes photos sont prêtes : il reste à brancher ton fournisseur et régler le prix et la livraison.",
-      minutes: 25,
+      titre: "Relier ton produit à son fournisseur",
+      pourquoi: "Ton produit est déjà dans ta boutique, avec ses photos et ses textes. On le relie au fournisseur pour que chaque commande parte toute seule.",
+      minutes: 20,
       checklist: [
-        "Ouvrir le lien de ton produit chez le fournisseur",
-        "L’importer dans Shopify avec une application comme DSers",
-        "Mettre le prix conseillé",
-        "Indiquer ton vrai délai de livraison",
-        "Vérifier la page : photos et textes sont déjà faits",
+        "Installer DSers depuis l’App Store de Shopify (gratuit)",
+        "Ouvrir ton produit chez le fournisseur",
+        "Le relier à ton produit dans DSers",
+        "Vérifier le prix et le délai de livraison vers la France",
       ],
       validation: "verifiee",
       contenu: {

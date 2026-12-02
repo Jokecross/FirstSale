@@ -144,6 +144,11 @@ export function useReprise() {
   );
 }
 
+/** Vrai tant qu'une reprise va avoir lieu (avant le premier essai) : évite d'afficher « pas de boutique » une fraction de seconde. */
+export function repriseAVenir() {
+  return !tentee && Boolean(lienDossier()) && sessionVide();
+}
+
 /** Nouvel onglet, mais une boutique sauvegardée sur ce navigateur : on la reprend. */
 export function reprendre(): Promise<boolean> {
   if (reprise) return reprise;
@@ -154,11 +159,12 @@ export function reprendre(): Promise<boolean> {
   reprise = appeler({ action: "lire", id: d.id, jeton: d.jeton })
     .then(async (r) => {
       if (!r.ok) return false;
-      const { etat, visuels } = (await r.json()) as {
+      const { etat, visuels, statut } = (await r.json()) as {
         etat: EtatParcours;
+        statut?: string;
         visuels: Record<string, { cle: string; image: string }>;
       };
-      const suivant: EtatParcours = { ...etat };
+      const suivant: EtatParcours = { ...etat, payee: statut === "payee" || Boolean(etat.payee) };
       const sortes = (["scene", "detail", "vertical"] as const).filter((s) => visuels[s]);
       if (sortes.length) {
         const cle = visuels[sortes[0]].cle;

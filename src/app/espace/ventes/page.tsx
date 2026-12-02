@@ -1,5 +1,6 @@
-import { MesVentesOnglet } from "@/components/espace/Bientot";
+import { redirect } from "next/navigation";
 
+// L'onglet « Mes ventes » arrivera avec la connexion à Shopify. En attendant : « Ma pub ».
 export default function Page() {
-  return <MesVentesOnglet />;
+  redirect("/espace/pub");
 }
