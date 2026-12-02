@@ -17,11 +17,10 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { PastilleGarantie } from "@/components/Garantie";
-import { BUDGET_PUB } from "@/lib/a-fixer";
 import { budgetDit, objectifDe } from "@/lib/echos";
 import type { EtatParcours } from "@/lib/parcours-store";
 import type { Profil } from "@/lib/profil";
-import { AFixer, COURBE, EnTete } from "../ui";
+import { COURBE, EnTete } from "../ui";
 
 const DEGRADE_TEXTE =
   "bg-[linear-gradient(90deg,#FFE9CF,#FF9A4D_45%,#FF5FA8)] bg-clip-text text-transparent";
@@ -196,12 +195,8 @@ export function EcranFranchise({ e, p }: { e: EtatParcours; p: Profil }) {
           <Tuile
             icone={Wallet}
             label="Un budget pub"
-            valeur={
-              <>
-                Environ <AFixer>{BUDGET_PUB}</AFixer>
-              </>
-            }
-            texte={`Pour tester ton premier produit, en plus de l’abonnement.${prevu ? ` Tu as prévu : ${prevu.toLowerCase()}.` : ""}`}
+            valeur={p.budgetPub ? `${p.budgetPub.prevu.charAt(0).toUpperCase()}${p.budgetPub.prevu.slice(1)}` : prevu ?? "Ton budget"}
+            texte={`Ce que tu nous as dit. On règle ta première campagne à environ ${p.budgetPub?.parJour ?? "5 € par jour"}, en plus de l’abonnement.`}
             delai={0.18}
           />
         ) : (

@@ -4,7 +4,6 @@
 // Prototype : ces contenus sont des modèles remplis avec son produit. Plus tard, ils seront
 // générés par l'IA à partir de sa vraie boutique.
 
-import { BUDGET_PAR_JOUR } from "./a-fixer";
 import { ecart, ficheDe, lienFournisseur, type Niche } from "./catalogue";
 import type { Profil } from "./profil";
 
@@ -206,7 +205,7 @@ export function programme(p: Profil): SousEtape[] {
           ],
           visuels: ["Une photo nette du produit sur fond uni", "Une vidéo de 6 secondes : le produit en action"],
           ciblage: ["France, Belgique, Suisse", "18 à 34 ans", CIBLES[p.niche]],
-          budgetParJour: BUDGET_PAR_JOUR,
+          budgetParJour: p.budgetPub?.parJour ?? "5 € par jour",
         },
       },
       {

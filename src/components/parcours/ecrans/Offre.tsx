@@ -27,7 +27,6 @@ import { type ReactNode } from "react";
 import { ApercuBoutique } from "@/components/boutique/ApercuBoutique";
 import { Telephone } from "@/components/boutique/Cadres";
 import {
-  BUDGET_PUB,
   FORMULE_RECOMMANDEE,
   FORMULES,
   GARANTIE,
@@ -387,8 +386,8 @@ export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
         {/* Budget pub annoncé avant le paiement (parcours publicité) */}
         {p.voie === "pub" && (
           <Encadre icone={Megaphone}>
-            En plus de l’abonnement, prévois un budget pub d’environ{" "}
-            <AFixer>{BUDGET_PUB}</AFixer> pour tester ton premier produit.
+            En plus de l’abonnement, tu as prévu {p.budgetPub?.prevu ?? "un budget"} pour la pub. On règle ta première campagne à
+            environ {p.budgetPub?.parJour ?? "5 € par jour"}, payés directement à Meta ou TikTok, pas à nous.
           </Encadre>
         )}
 

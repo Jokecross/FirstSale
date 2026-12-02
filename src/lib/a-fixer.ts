@@ -55,8 +55,6 @@ export const FORMULE_RECOMMANDEE = 1;
 /** Abonnement à la plateforme de la boutique (Shopify), payé par l'utilisateur en plus : à vérifier sur le site de Shopify. */
 export const COUT_PLATEFORME = "[ABONNEMENT SHOPIFY À VÉRIFIER]";
 
-/** Budget pub à prévoir pour le parcours publicité (écrans 19 et 20). */
-export const BUDGET_PUB = "[MONTANT]";
 
 /** La garantie, choisie par Martin le 30/11/2026. Affichée partout (accueil, tarifs, parcours, offre).
  *  À faire valider par un juriste. À vérifier aussi : pendant l'essai gratuit de Shopify, la boutique est fermée
@@ -69,13 +67,12 @@ export const GARANTIE_DETAIL = "Les 24\u00a0h partent du moment où tu connectes
 export const MENTION_PAIEMENT = "[MENTION LÉGALE À FAIRE VALIDER PAR UN JURISTE]";
 
 /** Réponse à « Je peux arrêter quand je veux ? » : dépend des conditions d'abonnement. */
-export const REPONSE_ARRET = "[CONDITIONS D'ARRÊT DE L'ABONNEMENT]";
+export const REPONSE_ARRET =
+  "Oui. Ton abonnement se renouvelle tout seul, et tu l’arrêtes quand tu veux depuis ton compte Whop, en quelques clics. Tu gardes l’accès jusqu’à la fin de la période déjà payée.";
 
 /** Domaine des adresses de boutique (écrans 21 et 22). Dépend de la décision Shopify / boutique hébergée. */
 export const DOMAINE_BOUTIQUES = "[domaine]";
 
-/** Budget pub par jour proposé dans la première campagne (parcours publicité). */
-export const BUDGET_PAR_JOUR = "[BUDGET PAR JOUR]";
 
 /** Coach IA : messages par jour (prototype, compté dans le navigateur ; à faire côté serveur avec le compte). */
 export const COACH_MESSAGES_PAR_JOUR = 30;

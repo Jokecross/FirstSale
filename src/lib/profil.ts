@@ -13,6 +13,8 @@ export type Profil = {
   heures: string;
   /** Parcours publicité (budget > 0 €) ou contenu gratuit (0 €). */
   voie: "pub" | "contenu";
+  /** Son budget pub, d'après SA réponse (null sans budget) : ce qu'il a prévu, et le réglage par jour qu'on lui conseille. */
+  budgetPub: { prevu: string; parJour: string } | null;
   nomBoutique: string;
   style: (typeof STYLES)[number];
   produit: Produit;
@@ -25,6 +27,14 @@ export type Profil = {
 /** Ce dont dépendent les visuels de sa boutique : son produit, son style et sa couleur. */
 export const cleVisuels = (p: Pick<Profil, "produit" | "style">) =>
   `${p.produit.id === "perso" ? `perso:${p.produit.nom}` : p.produit.id}|${p.style.id}|${p.style.accent}`;
+
+/** Réponse à « Tu as un budget pour la pub ? » → ce qu'il a prévu, et le budget par jour conseillé pour tester un produit. */
+const BUDGETS: (Profil["budgetPub"])[] = [
+  null,
+  { prevu: "moins de 100 €", parJour: "5 € par jour" },
+  { prevu: "100 à 300 €", parJour: "10 € par jour" },
+  { prevu: "plus de 300 €", parJour: "15 à 20 € par jour" },
+];
 
 const minuscule = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -46,6 +56,7 @@ export function profil(e: EtatParcours): Profil {
     nicheLabel: reponse === UNIVERS.aucune || !vendre ? "produit à choisir" : vendre.label,
     heures: temps ? minuscule(temps.label) : "quelques heures",
     voie: e.choix.budget === 0 ? "contenu" : "pub",
+    budgetPub: BUDGETS[e.choix.budget ?? 1] ?? null,
     nomBoutique: e.nom.trim() || NOMS[niche][0],
     style: (() => {
       const st = personnaliser(STYLES[e.choix.style ?? 0], e.choix.couleur, e.choix.police);
