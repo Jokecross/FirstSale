@@ -155,8 +155,8 @@ export function EcranOffre({ e, p }: { e: EtatParcours; p: Profil }) {
     p.voie === "pub"
       ? {
           icone: Megaphone,
-          titre: "Tes campagnes, prêtes à lancer",
-          detail: "Textes et réglages à copier",
+          titre: "Ta pub et tes vidéos, prêtes",
+          detail: "La campagne à lancer, et des scripts TikTok et Instagram pour vendre aussi sans payer",
         }
       : {
           icone: Clapperboard,

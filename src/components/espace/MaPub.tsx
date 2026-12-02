@@ -8,6 +8,7 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 import { ApercuPub, imageDe, OutilsPub, textesPub, textesVideo } from "@/components/boutique/Pub";
 import { slug } from "@/lib/catalogue";
+import { programme, type Script } from "@/lib/programme";
 import { useDossier, useMonte } from "@/lib/dossier";
 import type { Profil } from "@/lib/profil";
 import { ACopier } from "./communs";
@@ -184,6 +185,41 @@ export function MaPubOnglet() {
           )}
         </div>
       </div>
+
+      {pub && <VideosGratuites p={p} />}
     </div>
+  );
+}
+
+/** Parcours pub : les vidéos gratuites (TikTok, Instagram) à publier en plus de la pub. */
+function VideosGratuites({ p }: { p: Profil }) {
+  const scripts = programme(p)
+    .map((s) => s.contenu)
+    .filter((c): c is Script => c?.type === "script");
+  return (
+    <section className="flex flex-col gap-4">
+      <div>
+        <h2 className="m-0 text-[22px] font-bold text-white">Et tes vidéos gratuites</h2>
+        <p className="m-0 mt-1 text-[15px] text-brume">
+          En plus de ta pub, publie ces vidéos sur TikTok et Instagram : des clients en plus, sans payer. Chacune revient dans ton étape du jour.
+        </p>
+      </div>
+      <div className="grid gap-3 lg:grid-cols-3">
+        {scripts.map((sc, i) => (
+          <div key={sc.angle} className="flex flex-col gap-3 rounded-[22px] border border-white/10 bg-white/[.03] p-4">
+            <p className="m-0 text-[13px] font-semibold tracking-[0.04em] text-orange">Vidéo {i + 1} · {sc.angle}</p>
+            <p className="m-0 text-[16px] font-semibold text-white">« {sc.accroche} »</p>
+            <ol className="m-0 flex flex-col gap-1.5 pl-5 text-[14px] leading-snug text-white/85">
+              {sc.plans.map((pl) => (
+                <li key={pl.quoi}>
+                  {pl.quoi} <span className="text-[#8f95ad]">({pl.duree})</span>
+                </li>
+              ))}
+            </ol>
+            <ACopier id={`desc-${i}`} titre="Description à coller" texte={sc.description} />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

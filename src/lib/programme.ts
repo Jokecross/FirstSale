@@ -51,7 +51,7 @@ export type SousEtape = {
 export const GRANDES_ETAPES = (voie: Profil["voie"]) => [
   { n: 1, titre: "Boutique sur Shopify" },
   { n: 2, titre: "Produit configuré" },
-  { n: 3, titre: voie === "pub" ? "Première campagne" : "Première vidéo" },
+  { n: 3, titre: voie === "pub" ? "Pub et vidéos" : "Première vidéo" },
   { n: 4, titre: "Première vente" },
 ];
 
@@ -119,8 +119,8 @@ export function programme(p: Profil): SousEtape[] {
     },
   ];
 
-  if (p.voie === "contenu") {
-    const videos: Script[] = [
+  // Le contenu gratuit (TikTok, Instagram) pour tout le monde : seul, ou en plus de la pub.
+  const videos: Script[] = [
       {
         type: "script",
         angle: "Le produit en action",
@@ -172,21 +172,25 @@ export function programme(p: Profil): SousEtape[] {
         description: `Déballage : ${pr}. Lien en bio. ${tags}`,
       },
     ];
-    videos.forEach((v, i) =>
-      etapes.push({
-        id: `video-${i + 1}`,
-        etape: 3,
-        titre: i === 0 ? "Ta première vidéo" : i === 1 ? "Ta deuxième vidéo" : "Ta troisième vidéo",
-        pourquoi:
-          i === 0
-            ? "Une vidéo courte qui montre le produit en vrai : c’est ce qui attire les premières visites."
-            : "Publier régulièrement, c’est ce qui fait décoller les vues. Un nouvel angle aujourd’hui.",
-        minutes: 30,
-        checklist: ["Lire le script", "Filmer les plans", "Ajouter le texte à l’écran", "Publier avec la description"],
-        validation: "lien",
-        contenu: v,
-      }),
-    );
+  const etapeVideo = (v: Script, i: number, avecPub: boolean): SousEtape => ({
+    id: `video-${i + 1}`,
+    etape: 3,
+    titre: i === 0 ? "Ta première vidéo" : i === 1 ? "Ta deuxième vidéo" : "Ta troisième vidéo",
+    pourquoi: avecPub
+      ? i === 0
+        ? "Pendant que ta pub tourne, une vidéo gratuite sur TikTok ou Instagram : des visites en plus, sans payer."
+        : "Une vidéo gratuite de plus : chaque vidéo peut t’amener des clients, en plus de ta pub."
+      : i === 0
+        ? "Une vidéo courte qui montre le produit en vrai : c’est ce qui attire les premières visites."
+        : "Publier régulièrement, c’est ce qui fait décoller les vues. Un nouvel angle aujourd’hui.",
+    minutes: 30,
+    checklist: ["Lire le script", "Filmer les plans", "Ajouter le texte à l’écran", "Publier avec la description"],
+    validation: "lien",
+    contenu: v,
+  });
+
+  if (p.voie === "contenu") {
+    videos.forEach((v, i) => etapes.push(etapeVideo(v, i, false)));
   } else {
     etapes.push(
       {
@@ -240,6 +244,13 @@ export function programme(p: Profil): SousEtape[] {
     );
   }
 
+  // Parcours pub : pendant les 3 jours où la campagne tourne, deux vidéos gratuites ; la troisième après les chiffres.
+  if (p.voie === "pub") {
+    const i = etapes.findIndex((et) => et.id === "campagne-chiffres");
+    etapes.splice(i, 0, etapeVideo(videos[0], 0, true), etapeVideo(videos[1], 1, true));
+    etapes.push(etapeVideo(videos[2], 2, true));
+  }
+
   etapes.push({
     id: "premiere-vente",
     etape: 4,
@@ -252,7 +263,7 @@ export function programme(p: Profil): SousEtape[] {
       type: "attente",
       conseils:
         p.voie === "pub"
-          ? ["Laisse ta campagne tourner sans la modifier chaque jour", "Réponds vite aux messages", "Relève tes chiffres tous les 3 jours"]
+          ? ["Laisse ta campagne tourner sans la modifier chaque jour", "Publie une vidéo gratuite tous les 2 jours, en plus de ta pub", "Réponds vite aux messages", "Relève tes chiffres tous les 3 jours"]
           : ["Publie une vidéo par jour, même courte", "Réponds à chaque commentaire", "Reprends l’angle de ta vidéo qui a le mieux marché"],
     },
   });
