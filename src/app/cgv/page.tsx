@@ -15,7 +15,7 @@ export default function Page() {
           titre: "1. Qui vend",
           contenu: (
             <p>
-              FirstShop est édité par <S>{SOCIETE.nom}</S>, <S>{SOCIETE.forme}</S>, <S>{SOCIETE.immatriculation}</S>, <S>{SOCIETE.adresse}</S>. Contact :{" "}
+              FirstShop est édité par <S>{SOCIETE.nom}</S>, <S>{SOCIETE.forme}</S>, <S>{SOCIETE.adresse}</S>. Contact :{" "}
               <S>{SOCIETE.email}</S>. Ces conditions s’appliquent à tout abonnement souscrit sur FirstShop.
             </p>
           ),

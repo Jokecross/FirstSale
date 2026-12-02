@@ -67,15 +67,13 @@ export const GARANTIE_DETAIL = "Les 24\u00a0h partent du moment où tu connectes
 export const MENTION_PAIEMENT =
   "J’accepte les conditions générales de vente. Je demande l’accès immédiat à ma boutique et à mon espace, et je renonce à mon droit de rétractation de 14 jours pour ce qui m’est livré dès le paiement. La garantie « en ligne en 24 h, ou remboursé » reste valable.";
 
-/** L'entreprise qui édite FirstShop (mentions légales, CGV, confidentialité). À compléter par Martin. */
+/** L'entreprise qui édite FirstShop (mentions légales, CGV, confidentialité). Donné par Martin le 02/12/2026. */
 export const SOCIETE = {
-  nom: "[NOM DE LA SOCIÉTÉ]",
-  forme: "[FORME JURIDIQUE ET CAPITAL]",
-  immatriculation: "[RCS ET SIRET]",
-  tva: "[NUMÉRO DE TVA]",
-  adresse: "[ADRESSE DU SIÈGE]",
-  email: "[E-MAIL DE CONTACT]",
-  directeur: "[NOM DU DIRECTEUR DE LA PUBLICATION]",
+  nom: "M&A Labs LLC",
+  forme: "société à responsabilité limitée (LLC) de droit du Wyoming, États-Unis",
+  adresse: "312 West 2nd Street, Casper, WY 82601, États-Unis",
+  email: "contact@firstshop.com",
+  directeur: "M&A Labs LLC",
   mediateur: "[NOM ET SITE DU MÉDIATEUR DE LA CONSOMMATION]",
 };
 

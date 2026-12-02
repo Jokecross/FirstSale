@@ -18,9 +18,6 @@ export default function Page() {
                 Le site FirstShop est édité par <S>{SOCIETE.nom}</S>, <S>{SOCIETE.forme}</S>.
               </p>
               <p>
-                Immatriculation : <S>{SOCIETE.immatriculation}</S>. TVA : <S>{SOCIETE.tva}</S>.
-              </p>
-              <p>
                 Siège : <S>{SOCIETE.adresse}</S>. Contact : <S>{SOCIETE.email}</S>.
               </p>
               <p>
