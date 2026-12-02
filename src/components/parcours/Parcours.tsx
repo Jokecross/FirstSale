@@ -10,7 +10,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { FORMULES, FORMULE_RECOMMANDEE } from "@/lib/a-fixer";
 import { AUTOMATIQUES, ETAPES, PHASES, indexDe, visible } from "@/lib/etapes";
 import { attendrePaiement } from "@/lib/paiement";
-import { parcours, useParcours, type EtatParcours } from "@/lib/parcours-store";
+import { etatActuel, parcours, useParcours, type EtatParcours } from "@/lib/parcours-store";
+import { DERNIERE_OFFRE } from "@/lib/whop-formules";
 import { profil } from "@/lib/profil";
 import { lancerVisuels } from "@/lib/visuels";
 import { demarrerSauvegarde, reprendre, useReprise } from "@/lib/sauvegarde";
@@ -26,6 +27,7 @@ import { EcranAnalyse } from "./ecrans/Analyse";
 import { EcranCreation } from "./ecrans/Creation";
 import { EcranRevelation } from "./ecrans/Revelation";
 import { EcranFranchise, EcranSuite } from "./ecrans/Suite";
+import { FenetreDerniereOffre } from "./DerniereOffre";
 import { FeuillePaiement, type EtatPaiement } from "./Paiement";
 import { COURBE } from "./ui";
 
@@ -83,7 +85,10 @@ function pied(i: number, e: EtatParcours): Pied {
       return { label: "Je suis prêt", actif: true };
     case "offre":
       return {
-        label: `Mettre en ligne · ${FORMULES[e.choix.formule ?? FORMULE_RECOMMANDEE].total}`,
+        label:
+          e.derniereOffre === "acceptee"
+            ? `Mettre en ligne · ${DERNIERE_OFFRE.prix} le 1er mois`
+            : `Mettre en ligne · ${FORMULES[e.choix.formule ?? FORMULE_RECOMMANDEE].total}`,
         actif: true,
         garde: e.accord ? undefined : "accord",
       };
@@ -165,7 +170,35 @@ export function Parcours() {
   const [alertePaiement, setAlertePaiement] = useState<string | null>(
     retourBanque && retourBanque.statut !== "succeeded" ? "Ton paiement n’est pas passé. Aucun argent n’a été pris : tu peux réessayer." : null,
   );
-  const fermerPaiement = useCallback(() => setPaiement("ferme"), []);
+  // La dernière offre : une seule fois, s'il quitte le paiement ou l'offre sans payer.
+  const [derniere, setDerniere] = useState(false);
+  const montrerDerniereOffre = useCallback(() => {
+    const actuel = etatActuel();
+    if (actuel.derniereOffre !== "" || ETAPES[actuel.etape]?.id !== "offre") return false;
+    parcours.derniereOffre("vue");
+    setDerniere(true);
+    return true;
+  }, []);
+  const fermerPaiement = useCallback(() => {
+    setPaiement("ferme");
+    montrerDerniereOffre();
+  }, [montrerDerniereOffre]);
+  const accepterDerniereOffre = useCallback(() => {
+    parcours.derniereOffre("acceptee");
+    setDerniere(false);
+    setPaiement("ouvert");
+  }, []);
+  const refuserDerniereOffre = useCallback(() => setDerniere(false), []);
+  // Sur ordinateur : la souris part vers la croix de l'onglet ou la barre d'adresse.
+  const surOffre = monte && etape.id === "offre";
+  useEffect(() => {
+    if (!surOffre || !window.matchMedia("(pointer: fine)").matches) return;
+    const sortie = (ev: MouseEvent) => {
+      if (!ev.relatedTarget && ev.clientY <= 0 && !document.querySelector('[role="dialog"]')) montrerDerniereOffre();
+    };
+    document.addEventListener("mouseout", sortie);
+    return () => document.removeEventListener("mouseout", sortie);
+  }, [surOffre, montrerDerniereOffre]);
   const payee = useCallback(() => {
     setPaiement("ferme");
     setAlertePaiement(null);
@@ -277,7 +310,7 @@ export function Parcours() {
             <button
               type="button"
               aria-label="Retour"
-              onClick={() => aller(i - 1)}
+              onClick={() => (etape.id === "offre" && montrerDerniereOffre()) || aller(i - 1)}
               className="flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border border-[var(--trait)] bg-transparent text-white transition-colors hover:border-white/40"
               style={{ visibility: monte && retourPossible ? "visible" : "hidden" }}
             >
@@ -340,9 +373,13 @@ export function Parcours() {
             formule={e.choix.formule ?? FORMULE_RECOMMANDEE}
             email={e.email}
             alerte={alertePaiement}
+            offre={e.derniereOffre === "acceptee"}
             onFermer={fermerPaiement}
             onPaye={payee}
           />
+        )}
+        {monte && (
+          <FenetreDerniereOffre ouverte={derniere} e={e} p={p} onAccepter={accepterDerniereOffre} onRefuser={refuserDerniereOffre} />
         )}
 
         {/* Prototype : recommencer depuis le début */}

@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FORMULES } from "@/lib/a-fixer";
 import { attendrePaiement } from "@/lib/paiement";
 import { lienDossier } from "@/lib/sauvegarde";
-import { RENOUVELLEMENT, WHOP_PLANS } from "@/lib/whop-formules";
+import { DERNIERE_OFFRE, RENOUVELLEMENT, WHOP_PLANS } from "@/lib/whop-formules";
 import { COURBE } from "./ui";
 
 let chargement: ReturnType<typeof loadWhop> | null = null;
@@ -25,6 +25,7 @@ export function FeuillePaiement({
   formule,
   email,
   alerte,
+  offre = false,
   onFermer,
   onPaye,
 }: {
@@ -33,10 +34,12 @@ export function FeuillePaiement({
   email: string;
   /** Message affiché en haut (ex. paiement refusé au retour de la banque). */
   alerte?: string | null;
+  /** La dernière offre : formule 1 mois avec le code de remise du 1er mois. */
+  offre?: boolean;
   onFermer: () => void;
   onPaye: () => void;
 }) {
-  const f = FORMULES[formule];
+  const f = offre ? FORMULES.find((x) => x.id === DERNIERE_OFFRE.formule)! : FORMULES[formule];
   const plan = WHOP_PLANS[f.id];
   const fermer = useRef<HTMLButtonElement>(null);
   const [lent, setLent] = useState(false);
@@ -45,10 +48,14 @@ export function FeuillePaiement({
   const enVerification = verif || etat === "verification";
 
   // Le dossier n'existe qu'à partir de l'écran « compte » : il relie le paiement à sa boutique.
+  // Relu à chaque ouverture (il a pu être créé depuis le chargement de la page).
   const metadata = useMemo(() => {
-    const d = typeof window === "undefined" ? null : lienDossier();
-    return d ? { dossier: d.id } : undefined;
-  }, []);
+    if (!ouvert || typeof window === "undefined") return undefined;
+    const d = lienDossier();
+    const m: Record<string, string> = offre ? { offre: "derniere" } : {};
+    if (d) m.dossier = d.id;
+    return m;
+  }, [ouvert, offre]);
   const retour = typeof window === "undefined" ? undefined : `${window.location.origin}/parcours?retour=paiement`;
 
   useEffect(() => {
@@ -105,7 +112,15 @@ export function FeuillePaiement({
                   Paiement sécurisé
                 </h2>
                 <p className="m-0 text-[15px] text-brume">
-                  Formule {f.nom} · <span className="font-semibold text-white">{f.total}</span> {RENOUVELLEMENT[f.id]}
+                  {offre ? (
+                    <>
+                      1er mois à <span className="font-semibold text-white">{DERNIERE_OFFRE.prix}</span>, puis {DERNIERE_OFFRE.ensuite} {RENOUVELLEMENT[f.id]}
+                    </>
+                  ) : (
+                    <>
+                      Formule {f.nom} · <span className="font-semibold text-white">{f.total}</span> {RENOUVELLEMENT[f.id]}
+                    </>
+                  )}
                 </p>
               </div>
               {!enVerification && (
@@ -139,6 +154,7 @@ export function FeuillePaiement({
                     plan={plan}
                     metadata={metadata}
                     returnUrl={retour}
+                    promoCode={offre ? DERNIERE_OFFRE.code : undefined}
                     onComplete={(c) => {
                       if (c.result === "payment") void paye(c.paymentId ?? null);
                     }}
@@ -152,7 +168,9 @@ export function FeuillePaiement({
 
             <div className="flex flex-col gap-1.5 border-t border-[var(--trait)] px-5 pt-3.5 pb-[max(16px,env(safe-area-inset-bottom))] text-center text-[14px] text-brume">
               <p className="m-0">
-                Renouvelé automatiquement {RENOUVELLEMENT[f.id]}, au même prix. Tu peux arrêter quand tu veux.
+                {offre
+                  ? `Puis renouvelé automatiquement ${RENOUVELLEMENT[f.id]} à ${DERNIERE_OFFRE.ensuite}. Tu peux arrêter quand tu veux.`
+                  : `Renouvelé automatiquement ${RENOUVELLEMENT[f.id]}, au même prix. Tu peux arrêter quand tu veux.`}
               </p>
               <p className="m-0 flex items-center justify-center gap-1.5">
                 <ShieldCheck aria-hidden="true" size={15} strokeWidth={2.2} className="text-orange" />

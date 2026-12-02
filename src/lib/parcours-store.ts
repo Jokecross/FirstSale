@@ -34,6 +34,8 @@ export type EtatParcours = {
   analyse: Analyse | null;
   /** Photo studio du produit collé : en cours, prête ou échouée (on garde alors la photo d'origine). */
   photoStudio: "" | "en-cours" | "ok" | "echec";
+  /** La dernière offre (affichée une seule fois s'il quitte le paiement sans payer) : vue, ou acceptée. */
+  derniereOffre: "" | "vue" | "acceptee";
   /** Visuels de SA boutique (mise en scène, gros plan, format story), générés avant le paiement (lib/visuels.ts). */
   visuels: Visuels | null;
 };
@@ -62,6 +64,7 @@ const INITIAL: EtatParcours = {
   entree: null,
   analyse: null,
   photoStudio: "",
+  derniereOffre: "",
   visuels: null,
 };
 
@@ -191,6 +194,9 @@ export const parcours = {
   },
   ecrireTextes(textes: TextesBoutique | null) {
     ecrire({ ...lire(), textes });
+  },
+  derniereOffre(derniereOffre: EtatParcours["derniereOffre"]) {
+    ecrire({ ...lire(), derniereOffre });
   },
   publier(publication: EtatParcours["publication"]) {
     ecrire({ ...lire(), publication });

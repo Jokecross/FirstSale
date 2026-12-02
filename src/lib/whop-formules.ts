@@ -22,3 +22,15 @@ export const RENOUVELLEMENT: Record<string, string> = {
   "3-mois": "tous les 3 mois",
   "12-mois": "chaque année",
 };
+
+/** La dernière offre (offre de récupération) : le 1er mois à 15,90 € au lieu de 24,90 €, puis 24,90 € par mois
+ *  (choisi par Martin le 02/12/2026).
+ *  Code promo Whop promo_OPq5ZNJzED2e : 9 € de remise sur le 1er paiement du plan 1 mois, une fois par client,
+ *  nouveaux clients seulement. Il n'est montré qu'une fois, à celui qui quitte le paiement. */
+export const DERNIERE_OFFRE = {
+  formule: "1-mois",
+  code: "derniere-49acfb7c",
+  prix: "15,90 €",
+  ensuite: "24,90 €",
+  economie: "9 €",
+} as const;
