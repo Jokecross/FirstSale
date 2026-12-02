@@ -121,7 +121,10 @@ export function FenetreDerniereOffre({
                   className="mt-0.5 size-5 flex-none cursor-pointer accent-white"
                 />
                 <span>
-                  <AFixer>{MENTION_PAIEMENT}</AFixer>
+                  <AFixer>{MENTION_PAIEMENT}</AFixer>{" "}
+                  <a href="/cgv" target="_blank" rel="noopener" className="font-semibold text-white underline underline-offset-2">
+                    Lire les conditions
+                  </a>
                 </span>
               </label>
             )}

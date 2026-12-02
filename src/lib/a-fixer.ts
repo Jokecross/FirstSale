@@ -64,7 +64,20 @@ export const GARANTIE = "Ta boutique en ligne en 24\u00a0h, ou remboursé.";
 export const GARANTIE_DETAIL = "Les 24\u00a0h partent du moment où tu connectes ton compte Shopify.";
 
 /** Mention de consentement et de renoncement au droit de rétractation (à faire valider par un juriste). */
-export const MENTION_PAIEMENT = "[MENTION LÉGALE À FAIRE VALIDER PAR UN JURISTE]";
+export const MENTION_PAIEMENT =
+  "J’accepte les conditions générales de vente. Je demande l’accès immédiat à ma boutique et à mon espace, et je renonce à mon droit de rétractation de 14 jours pour ce qui m’est livré dès le paiement. La garantie « en ligne en 24 h, ou remboursé » reste valable.";
+
+/** L'entreprise qui édite FirstShop (mentions légales, CGV, confidentialité). À compléter par Martin. */
+export const SOCIETE = {
+  nom: "[NOM DE LA SOCIÉTÉ]",
+  forme: "[FORME JURIDIQUE ET CAPITAL]",
+  immatriculation: "[RCS ET SIRET]",
+  tva: "[NUMÉRO DE TVA]",
+  adresse: "[ADRESSE DU SIÈGE]",
+  email: "[E-MAIL DE CONTACT]",
+  directeur: "[NOM DU DIRECTEUR DE LA PUBLICATION]",
+  mediateur: "[NOM ET SITE DU MÉDIATEUR DE LA CONSOMMATION]",
+};
 
 /** Réponse à « Je peux arrêter quand je veux ? » : dépend des conditions d'abonnement. */
 export const REPONSE_ARRET =

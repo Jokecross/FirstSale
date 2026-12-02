@@ -9,30 +9,29 @@ import HalftoneWordmarkFooter, { type FooterColumn } from "@/components/ui/halft
 import { useSyncExternalStore } from "react";
 import "./pied-de-page.css";
 
-// Liens provisoires : les pages correspondantes restent à construire.
 const COLONNES: FooterColumn[] = [
   {
     title: "Produit",
     links: [
-      { label: "Comment ça marche", href: "#comment" },
-      { label: "Tarifs", href: "/tarifs" },
       { label: "Commencer", href: "/parcours" },
+      { label: "Tarifs", href: "/tarifs" },
+      { label: "Mon espace", href: "/espace" },
     ],
   },
   {
     title: "Aide",
     links: [
-      { label: "Questions", href: "#questions" },
-      { label: "Garantie", href: "#garantie" },
-      { label: "Contact", href: "#contact" },
+      { label: "Guide Shopify", href: "/guide" },
+      { label: "Garantie", href: "/cgv#garantie" },
+      { label: "Contact", href: "/mentions-legales#contact" },
     ],
   },
   {
     title: "Légal",
     links: [
-      { label: "Mentions légales", href: "#mentions" },
-      { label: "Conditions de vente", href: "#cgv" },
-      { label: "Confidentialité", href: "#confidentialite" },
+      { label: "Mentions légales", href: "/mentions-legales" },
+      { label: "Conditions de vente", href: "/cgv" },
+      { label: "Confidentialité", href: "/confidentialite" },
     ],
   },
 ];
